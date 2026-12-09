@@ -6,7 +6,7 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Span;
 
-/** The opened game: its row plus the list of achievements (Figma "GameDisplayOpened"). */
+/** The opened game: its row with the achievements dropping down below it (Figma "GameDisplayOpened"). */
 class GameDetail extends Div {
 
     static final int COLLAPSED_ROWS = 3;
@@ -14,11 +14,9 @@ class GameDetail extends Div {
     final GameDisplay header;
     private final Div list = new Div();
     private final NativeButton more = new NativeButton();
-    private final Runnable onChange;
     private boolean expanded;
 
-    GameDetail(Game game, Runnable onChange) {
-        this.onChange = onChange;
+    GameDetail(Game game) {
         addClassName("game-detail");
 
         header = new GameDisplay(game);
@@ -65,7 +63,6 @@ class GameDetail extends Div {
         done.addValueChangeListener(e -> {
             achievement.unlocked = e.getValue();
             header.refresh();
-            onChange.run();
         });
 
         var row = new Div(badge, text, done);

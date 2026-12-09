@@ -446,10 +446,26 @@
 
 /* ---------- Opened game with achievements ---------- */
 
+.vault-carousel {
+    transition: translate 0.25s ease;
+}
+
+/* moves the opened game up, so its achievements have room to drop down */
+.vault-carousel.detail-open {
+    translate: 0 calc(-50% - 144px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vault-carousel { transition: none; }
+}
+
+/* takes the place of the centred row; the achievements overlay the rows below */
 .game-detail {
+    position: relative;
+    z-index: 2;
     flex: none;
     width: 450px;
-    margin-right: 24px;
+    height: 50px;
 }
 
 .game-detail > .game-display {
@@ -457,8 +473,15 @@
 }
 
 .game-detail-body {
-    position: relative;
-    margin: -5px 6px 0;
+    position: absolute;
+    top: 45px;
+    left: 6px;
+    right: 6px;
+    max-height: 290px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #4d4d4d transparent;
     padding: 23px 0 4px;
     border-radius: 10px;
     background: var(--bv-surface-sunken);
@@ -530,8 +553,4 @@
 
 .achievement-more[aria-expanded='true'] img {
     rotate: 180deg;
-}
-
-@media (max-width: 720px) {
-    .game-detail { zoom: 0.75; }
 }

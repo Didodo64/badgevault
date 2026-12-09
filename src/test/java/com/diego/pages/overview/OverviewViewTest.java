@@ -53,7 +53,7 @@ class OverviewViewTest extends SpringBrowserlessTest {
     }
 
     @Test
-    void a_badge_from_the_editor_is_added_to_the_chosen_game() {
+    void a_collection_with_several_badges_from_the_editor_is_added_to_the_chosen_game() {
         var view = navigate(OverviewView.class);
         addGames(view, "First", "Second");
 
@@ -69,6 +69,14 @@ class OverviewViewTest extends SpringBrowserlessTest {
         editor.select(Tier.PLATINUM);
         click(editor.save);
 
+        collection = layer(view, AddCollectionWindow.class);
+        assertThat(collection.name.getValue()).isEqualTo("Bosses");
+        click(collection.addBadge);
+        editor = layer(view, BadgeEditorWindow.class);
+        editor.name.setValue("Mantis Lords");
+        click(editor.save);
+        click(layer(view, AddCollectionWindow.class).done);
+
         var addToGame = layer(view, AddToGameWindow.class);
         addToGame.select(view.games.getFirst());
         click(addToGame.add);
@@ -80,20 +88,29 @@ class OverviewViewTest extends SpringBrowserlessTest {
         assertThat(achievement.description).isEqualTo("Defeat Hornet");
         assertThat(achievement.tier).isEqualTo(Tier.PLATINUM);
         assertThat(achievement.unlocked).isFalse();
+        assertThat(view.games.getFirst().achievements()).extracting(a -> a.title).containsExactly("Hornet", "Mantis Lords");
         assertThat(view.games.get(1).achievements()).isEmpty();
     }
 
     @Test
-    void cancelling_the_badge_editor_returns_to_add_collection_with_the_name_kept() {
+    void cancelling_the_badge_editor_keeps_the_name_and_the_badges_so_far() {
         var view = navigate(OverviewView.class);
 
         click(view.addButton);
         click(layer(view, AddMenu.class).addCollection);
         layer(view, AddCollectionWindow.class).name.setValue("Bosses");
         click(layer(view, AddCollectionWindow.class).addBadge);
+        var editor = layer(view, BadgeEditorWindow.class);
+        editor.name.setValue("Hornet");
+        click(editor.save);
+        click(layer(view, AddCollectionWindow.class).addBadge);
         click(layer(view, BadgeEditorWindow.class).cancel);
 
-        assertThat(layer(view, AddCollectionWindow.class).name.getValue()).isEqualTo("Bosses");
+        var collection = layer(view, AddCollectionWindow.class);
+        assertThat(collection.name.getValue()).isEqualTo("Bosses");
+        click(collection.done);
+        assertThat(layer(view, AddToGameWindow.class)).isNotNull();
+
     }
 
     @Test
@@ -145,6 +162,8 @@ class OverviewViewTest extends SpringBrowserlessTest {
         view.select(other);
         assertThat(view.detail).isNotNull();
         assertThat(view.detail.header.game).isSameAs(view.games.get(other));
+        // the achievements drop down in place of the centred row
+        assertThat(view.carousel.getChildren().toList().get(OverviewView.VISIBLE_ROWS_PER_SIDE)).isSameAs(view.detail);
 
         view.select(other);
         assertThat(view.detail).isNull();
@@ -155,11 +174,11 @@ class OverviewViewTest extends SpringBrowserlessTest {
         var view = navigate(OverviewView.class);
         addGames(view, "A", "B");
 
-        view.select(0);
+        view.select(1);
 
         var slots = view.carousel.getChildren().toList();
         assertThat(slots).hasSize(2 * OverviewView.VISIBLE_ROWS_PER_SIDE + 1);
-        assertThat(((GameDisplay) slots.get(OverviewView.VISIBLE_ROWS_PER_SIDE)).game).isSameAs(view.games.get(0));
+        assertThat(((GameDisplay) slots.get(OverviewView.VISIBLE_ROWS_PER_SIDE)).game).isSameAs(view.games.get(1));
     }
 
     @Test

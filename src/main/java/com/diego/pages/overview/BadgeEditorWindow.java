@@ -13,11 +13,10 @@ import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Span;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Step 5: BadgeEditor overlay. «Save Badge» creates the collection with this badge; X and «Cancel» go back. */
+/** Step 5: BadgeEditor overlay. «Save Badge» adds the badge to the collection being built; X and «Cancel» go back. */
 class BadgeEditorWindow extends Div {
 
     final Input name = VaultUi.input("Badge Name", "badge-editor-name");
@@ -29,7 +28,7 @@ class BadgeEditorWindow extends Div {
     private final Image preview = new Image();
     Tier tier = Tier.GOLD;
 
-    BadgeEditorWindow(String collectionName, Runnable onCancel, Consumer<BadgeCollection> onSave) {
+    BadgeEditorWindow(Runnable onCancel, Consumer<BadgeCollection.Badge> onSave) {
         addClassNames("vault-window", "badge-editor");
         getElement().setAttribute("role", "dialog");
         getElement().setAttribute("aria-label", "Add Badge");
@@ -63,8 +62,7 @@ class BadgeEditorWindow extends Div {
         save.addClickListener(e -> {
             var badgeName = VaultUi.required(name);
             if (!badgeName.isEmpty()) {
-                var badge = new BadgeCollection.Badge(badgeName, description.getValue().strip(), tier);
-                onSave.accept(new BadgeCollection(collectionName, List.of(badge)));
+                onSave.accept(new BadgeCollection.Badge(badgeName, description.getValue().strip(), tier));
             }
         });
         var actions = new Div(cancel, save);

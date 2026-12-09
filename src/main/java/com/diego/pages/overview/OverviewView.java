@@ -16,11 +16,12 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Overview page (Figma "OverviewPage – überarbeitet"): the vault with a carousel of games. Clicking a game moves it
- * to the centre; clicking the centred game opens its achievements next to the vault.
+ * to the centre; clicking the centred game drops its achievements down below it.
  * <p>
  * «+» opens the add menu; its windows open as overlays over the dimmed overview
  * (Figma "Idee – CollectionPage entfällt", steps 1–7).
@@ -38,7 +39,9 @@ public class OverviewView extends Div {
     final Div carousel = new Div();
     final NativeButton addButton = new NativeButton();
     private final VaultScreen screen;
+    /** The opened game, shown in place of the centred row while {@link #detailOpen}. */
     @Nullable GameDetail detail;
+    boolean detailOpen;
     int selected;
     /** The open add menu or overlay window, with its backdrop. */
     @Nullable Div layer;
@@ -72,9 +75,6 @@ public class OverviewView extends Div {
         }
         selected = index;
         renderCarousel();
-        if (detail != null) {
-            showDetail();
-        }
     }
 
     // ---------- Add flow (steps 1–7) ----------
@@ -90,11 +90,13 @@ public class OverviewView extends Div {
 
     /** Step 3. */
     void openAddCollection() {
-        openAddCollection("");
+        openAddCollection("", new ArrayList<>());
     }
 
-    private void openAddCollection(String name) {
-        open(new AddCollectionWindow(name, this::openBadgeEditor, this::openImport), true);
+    /** The collection being built keeps its name and badges while the user switches between steps 3, 5 and 6. */
+    private void openAddCollection(String name, List<BadgeCollection.Badge> badges) {
+        open(new AddCollectionWindow(name, badges, n -> openBadgeEditor(n, badges), n -> openImport(n, badges),
+                collection -> openAddToGame(List.of(collection))), true);
     }
 
     /** Step 4. */
@@ -107,15 +109,17 @@ public class OverviewView extends Div {
         }), true);
     }
 
-    /** Step 5: X and «Cancel» return to step 3 with the name kept. */
-    private void openBadgeEditor(String collectionName) {
-        open(new BadgeEditorWindow(collectionName, () -> openAddCollection(collectionName),
-                collection -> openAddToGame(List.of(collection))), true);
+    /** Step 5: «Save Badge» adds the badge and returns to step 3; X and «Cancel» return without it. */
+    private void openBadgeEditor(String name, List<BadgeCollection.Badge> badges) {
+        open(new BadgeEditorWindow(() -> openAddCollection(name, badges), badge -> {
+            badges.add(badge);
+            openAddCollection(name, badges);
+        }), true);
     }
 
     /** Step 6: «Cancel» returns to step 3. */
-    private void openImport() {
-        open(new ImportWindow(this::openAddCollection, this::openAddToGame), true);
+    private void openImport(String name, List<BadgeCollection.Badge> badges) {
+        open(new ImportWindow(() -> openAddCollection(name, badges), this::openAddToGame), true);
     }
 
     /** Step 7: the collections become locked achievements of the chosen game. */
@@ -126,9 +130,6 @@ public class OverviewView extends Div {
             closeLayer();
             selected = games.indexOf(game);
             renderCarousel();
-            if (detail != null) {
-                showDetail();
-            }
             Notification.show(collections.size() == 1
                     ? "«" + collections.getFirst().name() + "» added to " + game.title()
                     : collections.size() + " collections added to " + game.title());
@@ -158,30 +159,19 @@ public class OverviewView extends Div {
     // ---------- Carousel and opened game ----------
 
     private void toggleDetail() {
-        if (detail != null) {
-            remove(detail);
-            detail = null;
-        } else {
-            showDetail();
-        }
+        detailOpen = !detailOpen;
         renderCarousel();
-    }
-
-    private void showDetail() {
-        if (detail != null) {
-            remove(detail);
-        }
-        detail = new GameDetail(games.get(selected), this::renderCarousel);
-        add(detail);
     }
 
     void renderCarousel() {
         carousel.removeAll();
+        detail = null;
         // the glowing «+» shows where to start while the vault is empty
         addButton.setClassName("hint", games.isEmpty());
         if (games.isEmpty()) {
             return;
         }
+        carousel.setClassName("detail-open", detailOpen);
         for (int offset = -VISIBLE_ROWS_PER_SIDE; offset <= VISIBLE_ROWS_PER_SIDE; offset++) {
             int index = selected + offset;
             Component slot;
@@ -189,11 +179,19 @@ public class OverviewView extends Div {
                 slot = new Div(); // keeps the selected game centred at the ends of the list
                 slot.addClassName("game-slot-empty");
             } else {
-                var row = new GameDisplay(games.get(index)).onActivate(() -> select(index));
-                if (offset == 0) {
-                    row.getElement().setAttribute("aria-expanded", String.valueOf(detail != null));
+                if (offset == 0 && detailOpen) {
+                    // the achievements drop down under the selected game
+                    detail = new GameDetail(games.get(index));
+                    detail.header.onActivate(() -> select(index));
+                    detail.header.getElement().setAttribute("aria-expanded", "true");
+                    slot = detail;
+                } else {
+                    var row = new GameDisplay(games.get(index)).onActivate(() -> select(index));
+                    if (offset == 0) {
+                        row.getElement().setAttribute("aria-expanded", "false");
+                    }
+                    slot = row;
                 }
-                slot = row;
             }
             slot.getElement().setAttribute("data-depth", String.valueOf(Math.abs(offset)));
             carousel.add(slot);

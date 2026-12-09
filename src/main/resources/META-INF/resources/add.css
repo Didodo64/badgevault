@@ -193,9 +193,10 @@
 
 .add-collection-window {
     left: 150px;
-    top: 183px;
+    top: 247px; /* centre of the Figma window (183 + 128 / 2), so it grows up and down */
+    translate: 0 -50%;
     width: 300px;
-    height: 128px;
+    min-height: 128px; /* grows with the badge list below the Figma layout */
 }
 
 .add-collection-title {
@@ -756,4 +757,83 @@ vaadin-upload-drop-zone.drop-zone[dragover] {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+/* Step 3 with badges: the collection so far, below the Figma layout */
+
+.badge-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 128px 12px 0;
+    padding-bottom: 10px;
+}
+
+.badge-section[hidden] {
+    display: none;
+}
+
+.badge-count {
+    color: var(--add-muted);
+    font-size: 11px;
+}
+
+.badge-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 95px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #4d4d4d transparent;
+}
+
+.badge-item {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 20px;
+    padding: 0 4px 0 7px;
+    border-radius: 3px;
+    background: var(--add-field);
+    font-size: 12px;
+}
+
+.badge-item-name {
+    flex: 1 0 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.badge-item-tier {
+    color: var(--add-muted);
+    font-size: 10px;
+}
+
+.badge-item-remove {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 2px;
+    background: none;
+}
+
+.badge-item-remove:hover {
+    background: #363636;
+}
+
+.add-collection-done {
+    align-self: center;
+    justify-content: center;
+    width: 105px;
+    height: 22px;
+    margin-top: 4px;
+    border-radius: 3px;
 }
