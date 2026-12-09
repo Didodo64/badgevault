@@ -883,3 +883,10 @@ vaadin-upload-drop-zone.drop-zone[dragover] {
         animation: none;
     }
 }
+
+/* a game that already has its platinum badge can't take another one */
+.game-option-note {
+    flex: none;
+    color: var(--add-muted);
+    font-size: 8.1px;
+}

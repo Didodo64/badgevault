@@ -205,12 +205,69 @@ class OverviewViewTest extends SpringBrowserlessTest {
         view.select(view.selected);
         assertThat(view.detailOpen).isTrue();
 
-        assertThat(view.detail.getElement().getTextRecursively()).contains("Keine Collection hinzugefügt!");
+        assertThat(view.detail.getElement().getTextRecursively()).contains("No collection added yet!");
 
         view.closeDetail();
 
         assertThat(view.detailOpen).isFalse();
         assertThat(view.detail).isNull();
+    }
+
+    @Test
+    void a_game_gets_only_one_platinum_badge() {
+        var platinum = new BadgeCollection("Top", List.of(new BadgeCollection.Badge("All done", "", Tier.PLATINUM)));
+        var gold = new BadgeCollection("Bosses", List.of(new BadgeCollection.Badge("Hornet", "", Tier.GOLD)));
+        var game = new Game("A", null);
+
+        assertThat(game.accepts(List.of(platinum, platinum))).isFalse();
+        game.add(platinum);
+        assertThat(game.accepts(List.of(gold))).isTrue();
+        assertThat(game.accepts(List.of(platinum))).isFalse();
+        assertThatThrownBy(() -> game.add(platinum)).isInstanceOf(IllegalStateException.class);
+
+        assertThatThrownBy(() -> CollectionImport.parse(bytes("""
+                {"name": "Top", "badges": [{"name": "A", "rarity": "platinum"}, {"name": "B", "rarity": "platinum"}]}""")))
+                .hasMessage("Only one platinum badge is allowed per game");
+    }
+
+    @Test
+    void the_editor_and_add_to_game_keep_out_a_second_platinum_badge() {
+        var view = navigate(OverviewView.class);
+        addGames(view, "Taken", "Free");
+        view.games.getFirst().add(new BadgeCollection("Top", List.of(new BadgeCollection.Badge("Done", "", Tier.PLATINUM))));
+
+        click(view.addButton);
+        click(layer(view, AddMenu.class).addCollection);
+        layer(view, AddCollectionWindow.class).name.setValue("Extra");
+        click(layer(view, AddCollectionWindow.class).addBadge);
+        var editor = layer(view, BadgeEditorWindow.class);
+        editor.name.setValue("Perfect");
+        editor.select(Tier.PLATINUM);
+        click(editor.save);
+
+        click(layer(view, AddCollectionWindow.class).addBadge);
+        assertThat(layer(view, BadgeEditorWindow.class).getChildren()
+                .flatMap(c -> c.getChildren()).flatMap(c -> c.getChildren())
+                .filter(c -> c.hasClassName("rarity-chip") && !c.getElement().isEnabled())).hasSize(1);
+        click(layer(view, BadgeEditorWindow.class).cancel);
+        click(layer(view, AddCollectionWindow.class).done);
+
+        assertThat(layer(view, AddToGameWindow.class).selected).isSameAs(view.games.get(1));
+    }
+
+    @Test
+    void an_unlocked_platinum_badge_shows_the_completed_mark_next_to_the_title() {
+        var game = new Game("A", null);
+        game.add(new BadgeCollection("Top", List.of(new BadgeCollection.Badge("Done", "", Tier.PLATINUM))));
+        var display = new GameDisplay(game);
+        var mark = display.getChildren().flatMap(c -> c.getChildren()).flatMap(c -> c.getChildren())
+                .flatMap(c -> c.getChildren()).filter(c -> c.hasClassName("game-completed")).findFirst().orElseThrow();
+        assertThat(mark.isVisible()).isFalse();
+
+        game.achievements().getFirst().unlocked = true;
+        display.refresh();
+
+        assertThat(mark.isVisible()).isTrue();
     }
 
     @Test

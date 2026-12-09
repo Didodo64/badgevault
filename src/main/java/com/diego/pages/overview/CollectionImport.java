@@ -44,6 +44,9 @@ final class CollectionImport {
         if (collections.isEmpty()) {
             throw new IllegalArgumentException("No collections found");
         }
+        if (BadgeCollection.platinumCount(collections) > 1) {
+            throw new IllegalArgumentException("Only one platinum badge is allowed per game");
+        }
         return collections;
     }
 

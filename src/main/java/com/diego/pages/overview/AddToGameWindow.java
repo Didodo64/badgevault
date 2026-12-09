@@ -17,11 +17,13 @@ class AddToGameWindow extends Div {
     final NativeButton add = VaultUi.pill("Add to Game", "", "window-primary");
     final NativeButton cancel = VaultUi.pill("Cancel", "", "window-secondary");
     private final List<Game> games;
+    private final List<BadgeCollection> collections;
     @Nullable Game selected;
 
     AddToGameWindow(List<BadgeCollection> collections, List<Game> games, @Nullable Game preselected,
                     Runnable onCancel, Consumer<Game> onAdd) {
         this.games = games;
+        this.collections = collections;
         addClassNames("vault-window", "add-to-game");
         getElement().setAttribute("role", "dialog");
         getElement().setAttribute("aria-label", "Add to Game");
@@ -58,14 +60,17 @@ class AddToGameWindow extends Div {
                 : "The collections will be added to the selected game.";
         add(VaultUi.text("Add to Game", "window-title"), collectionRow, gameField,
                 VaultUi.text(hint, "window-hint"), actions);
-        select(preselected != null ? preselected : games.isEmpty() ? null : games.getFirst());
+        // a game that would get a second platinum badge can't be chosen
+        select(preselected != null && preselected.accepts(collections) ? preselected
+                : games.stream().filter(g -> g.accepts(collections)).findFirst().orElse(null));
     }
 
     void select(@Nullable Game game) {
         selected = game;
         dropdown.removeAll();
         if (game == null) {
-            dropdown.add(VaultUi.text("No games yet", "game-option-title"));
+            dropdown.add(VaultUi.text(games.isEmpty() ? "No games yet" : "No game can take this collection",
+                    "game-option-title"));
         } else {
             dropdown.add(art(game), VaultUi.text(game.title(), "game-option-title"));
         }
@@ -85,6 +90,10 @@ class AddToGameWindow extends Div {
             if (g == game) {
                 option.addClassName("selected");
                 option.add(VaultUi.withClass(VaultUi.icon("images/add/check.svg"), "game-option-check"));
+            }
+            if (!g.accepts(collections)) {
+                option.setEnabled(false);
+                option.add(VaultUi.text("Has a platinum badge", "game-option-note"));
             }
             option.addClickListener(e -> select(g));
             list.add(option);

@@ -28,7 +28,8 @@ class BadgeEditorWindow extends Div {
     private final Image preview = new Image();
     Tier tier = Tier.GOLD;
 
-    BadgeEditorWindow(Runnable onCancel, Consumer<BadgeCollection.Badge> onSave) {
+    /** @param platinumAllowed false once the collection has its platinum badge; a game has only one */
+    BadgeEditorWindow(boolean platinumAllowed, Runnable onCancel, Consumer<BadgeCollection.Badge> onSave) {
         addClassNames("vault-window", "badge-editor");
         getElement().setAttribute("role", "dialog");
         getElement().setAttribute("aria-label", "Add Badge");
@@ -50,6 +51,10 @@ class BadgeEditorWindow extends Div {
             var chip = VaultUi.pill(t.label, t.dot(), "rarity-chip");
             chip.getElement().setAttribute("role", "radio");
             chip.addClickListener(e -> select(t));
+            if (t == Tier.PLATINUM && !platinumAllowed) {
+                chip.setEnabled(false);
+                chip.getElement().setAttribute("title", "This collection already has its platinum badge");
+            }
             chips.put(t, chip);
             rarity.add(chip);
         }

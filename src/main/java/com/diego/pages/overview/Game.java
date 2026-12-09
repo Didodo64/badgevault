@@ -30,8 +30,26 @@ record Game(String title, @Nullable String art, List<Achievement> achievements) 
         }
     }
 
+    /** A game has at most one platinum badge: the one for 100 %. */
+    boolean hasPlatinum() {
+        return achievements.stream().anyMatch(a -> a.tier == Tier.PLATINUM);
+    }
+
+    /** The platinum badge is unlocked: shown as 100 % mark next to the title. */
+    boolean platinumUnlocked() {
+        return achievements.stream().anyMatch(a -> a.tier == Tier.PLATINUM && a.unlocked);
+    }
+
+    /** Whether the collections can be added without giving this game a second platinum badge. */
+    boolean accepts(List<BadgeCollection> collections) {
+        return (hasPlatinum() ? 1 : 0) + BadgeCollection.platinumCount(collections) <= 1;
+    }
+
     /** Adds every badge of the collection as a locked achievement. */
     void add(BadgeCollection collection) {
+        if (!accepts(List.of(collection))) {
+            throw new IllegalStateException(title + " already has a platinum badge");
+        }
         for (var badge : collection.badges()) {
             achievements.add(new Achievement(badge.name(), badge.description(), badge.tier(), false));
         }

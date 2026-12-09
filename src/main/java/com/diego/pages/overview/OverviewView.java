@@ -150,7 +150,8 @@ public class OverviewView extends Div {
 
     /** Step 5: «Save Badge» adds the badge and returns to step 3; X and «Cancel» return without it. */
     private void openBadgeEditor(String name, List<BadgeCollection.Badge> badges) {
-        open(new BadgeEditorWindow(() -> openAddCollection(name, badges), badge -> {
+        open(new BadgeEditorWindow(badges.stream().noneMatch(b -> b.tier() == Tier.PLATINUM),
+                () -> openAddCollection(name, badges), badge -> {
             badges.add(badge);
             openAddCollection(name, badges);
         }), true);

@@ -13,6 +13,8 @@ class GameDisplay extends Div {
     private final Span percent = new Span();
     private final Div fill = new Div();
     private final Span[] counts = new Span[Tier.values().length];
+    /** Small platinum badge next to the title once the game is completed (its platinum badge unlocked). */
+    private final Image completed = new Image(Tier.PLATINUM.image(), "100 % completed");
 
     GameDisplay(Game game) {
         this.game = game;
@@ -21,7 +23,9 @@ class GameDisplay extends Div {
         var art = art(game, "Game Art");
         art.addClassName("game-art");
 
-        var title = new Span(game.title());
+        completed.addClassName("game-completed");
+        completed.getElement().setAttribute("title", "100 % - platinum badge unlocked");
+        var title = new Span(new Span(game.title()), completed);
         title.addClassName("game-title");
 
         var header = new Div(title);
@@ -70,6 +74,7 @@ class GameDisplay extends Div {
     void refresh() {
         int p = game.percent();
         percent.setText(p + "%");
+        completed.setVisible(game.platinumUnlocked());
         fill.setWidth(p + "%");
         for (var tier : Tier.COUNTED) {
             counts[tier.ordinal()].setText(String.format("%02d", game.unlocked(tier)));

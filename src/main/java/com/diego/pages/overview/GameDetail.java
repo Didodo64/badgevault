@@ -41,8 +41,8 @@ class GameDetail extends Div {
         if (achievements.isEmpty()) {
             // same height as three badges, so every opened game looks alike
             var warning = new Image("images/add/warning.svg", ""); // the text says it
-            var empty = new Div(warning, new Span("Keine Collection hinzugefügt!"),
-                    new Span("Bitte füge eine neue Collection hinzu!"));
+            var empty = new Div(warning, new Span("No collection added yet!"),
+                    new Span("Please add a new collection!"));
             empty.addClassName("achievement-empty");
             empty.getElement().setAttribute("role", "status");
             list.add(empty);

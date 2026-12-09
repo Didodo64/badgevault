@@ -602,3 +602,17 @@
 .achievement-empty img {
     margin-bottom: 6px;
 }
+
+/* platinum badge unlocked: a small platinum mark stays next to the title as 100 % sign */
+.game-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.game-header .game-completed {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 2px rgba(179, 173, 250, 0.8));
+}
