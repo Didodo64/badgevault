@@ -38,6 +38,15 @@ class GameDetail extends Div {
     private void render() {
         var achievements = header.game.achievements();
         list.removeAll();
+        if (achievements.isEmpty()) {
+            // same height as three badges, so every opened game looks alike
+            var warning = new Image("images/add/warning.svg", ""); // the text says it
+            var empty = new Div(warning, new Span("Keine Collection hinzugefügt!"),
+                    new Span("Bitte füge eine neue Collection hinzu!"));
+            empty.addClassName("achievement-empty");
+            empty.getElement().setAttribute("role", "status");
+            list.add(empty);
+        }
         int shown = expanded ? achievements.size() : Math.min(COLLAPSED_ROWS, achievements.size());
         for (int i = 0; i < shown; i++) {
             list.add(row(achievements.get(i)));

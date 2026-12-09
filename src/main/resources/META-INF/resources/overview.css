@@ -584,3 +584,21 @@
         animation: none;
     }
 }
+
+/* opened game without collections: a hint as tall as three achievement rows (3 x 60 + 2 x 9) */
+.achievement-empty {
+    height: 198px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 40px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 12px;
+    text-align: center;
+}
+
+.achievement-empty img {
+    margin-bottom: 6px;
+}

@@ -205,6 +205,8 @@ class OverviewViewTest extends SpringBrowserlessTest {
         view.select(view.selected);
         assertThat(view.detailOpen).isTrue();
 
+        assertThat(view.detail.getElement().getTextRecursively()).contains("Keine Collection hinzugefügt!");
+
         view.closeDetail();
 
         assertThat(view.detailOpen).isFalse();
