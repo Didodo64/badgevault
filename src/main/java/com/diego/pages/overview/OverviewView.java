@@ -70,11 +70,15 @@ public class OverviewView extends Div {
         setSizeFull();
         screen = new VaultScreen(addButton, profile(), carousel);
         add(screen);
-        Shortcuts.addShortcutListener(this, this::closeLayer, Key.ESCAPE);
-        // the mouse wheel pages through the games; the opened achievements scroll on their own
+        Shortcuts.addShortcutListener(this, this::escape, Key.ESCAPE);
+        // a click anywhere outside the opened game folds its achievements up again
+        getElement().addEventListener("click", e -> closeDetail())
+                .setFilter("!event.target.closest('.game-detail, .game-display, .vault-layer')");
+        // the mouse wheel pages through the games, except over a window or over achievements that scroll themselves
         screen.getElement().addEventListener("wheel", e -> scroll(e.getEventData().get("event.deltaY").asDouble()))
                 .addEventData("event.deltaY")
-                .setFilter("!event.target.closest('.game-detail-body, .vault-layer')")
+                .setFilter("!event.target.closest('.vault-layer') && !(b => b && b.scrollHeight > b.clientHeight)"
+                        + "(event.target.closest('.game-detail-body'))")
                 .throttle(250);
         renderCarousel();
     }
@@ -87,6 +91,21 @@ public class OverviewView extends Div {
         slide = index - selected;
         selected = index;
         renderCarousel();
+    }
+
+    /** Esc closes the open window, otherwise the opened game. */
+    private void escape() {
+        if (layer != null) {
+            closeLayer();
+        } else {
+            closeDetail();
+        }
+    }
+
+    void closeDetail() {
+        if (detailOpen) {
+            toggleDetail();
+        }
     }
 
     /** Wheel down shows the next game, wheel up the previous one. */
@@ -193,8 +212,7 @@ public class OverviewView extends Div {
         // let the achievements fold up before the row replaces them
         var closing = detail;
         detail = null;
-        closing.addClassName("closing");
-        carousel.removeClassName("detail-open");
+        closing.addClassName("closing"); // the carousel keeps «detail-open» until the fold is done
         closing.getElement().executeJs("return new Promise(done => setTimeout(done, $0))", DETAIL_CLOSE_MS)
                 .then(ignored -> {
                     if (!detailOpen) {

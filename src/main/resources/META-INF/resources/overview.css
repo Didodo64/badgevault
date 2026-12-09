@@ -446,26 +446,21 @@
 
 /* ---------- Opened game with achievements ---------- */
 
-.vault-carousel {
-    transition: translate 0.25s ease;
+/* While a game is open, the carousel shows only that game with its achievements below it.
+   The carousel is centred on the screen, so the opened game and its achievements are too. */
+.vault-carousel.detail-open > :not(.game-detail) {
+    display: none;
 }
 
-/* moves the opened game up, so its achievements have room to drop down */
+/* the exact middle of the visible screen (67 + 345 / 2); the closed carousel sits a bit lower, as in Figma */
 .vault-carousel.detail-open {
-    translate: 0 calc(-50% - 144px);
+    top: 239.5px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .vault-carousel { transition: none; }
-}
-
-/* takes the place of the centred row; the achievements overlay the rows below */
 .game-detail {
     position: relative;
-    z-index: 2;
     flex: none;
     width: 450px;
-    height: 50px;
 }
 
 .game-detail > .game-display {
@@ -473,11 +468,9 @@
 }
 
 .game-detail-body {
-    position: absolute;
-    top: 45px;
-    left: 6px;
-    right: 6px;
-    max-height: 290px;
+    position: relative;
+    margin: -5px 6px 0; /* tucked under the game row */
+    max-height: 280px; /* the screen is 345 high */
     box-sizing: border-box;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -566,7 +559,8 @@
     from { translate: 0 var(--slide); }
 }
 
-/* the achievements unfold below the game and fold back up when it closes */
+/* the achievements unfold below the game and fold back up when it closes; animating the height keeps the
+   opened game centred the whole time */
 .game-detail-body {
     animation: detail-drop 0.25s ease-out;
 }
@@ -576,13 +570,11 @@
 }
 
 @keyframes detail-drop {
-    from { clip-path: inset(0 0 100% 0 round 10px); opacity: 0.4; }
-    to { clip-path: inset(0 0 0 0 round 10px); opacity: 1; }
+    from { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0.4; }
 }
 
 @keyframes detail-fold {
-    from { clip-path: inset(0 0 0 0 round 10px); opacity: 1; }
-    to { clip-path: inset(0 0 100% 0 round 10px); opacity: 0.4; }
+    to { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0.4; }
 }
 
 @media (prefers-reduced-motion: reduce) {

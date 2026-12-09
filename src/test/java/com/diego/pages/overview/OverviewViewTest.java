@@ -199,6 +199,19 @@ class OverviewViewTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void closing_the_opened_game_from_outside_folds_it_up() {
+        var view = navigate(OverviewView.class);
+        addGames(view, "A", "B");
+        view.select(view.selected);
+        assertThat(view.detailOpen).isTrue();
+
+        view.closeDetail();
+
+        assertThat(view.detailOpen).isFalse();
+        assertThat(view.detail).isNull();
+    }
+
+    @Test
     void profile_picture_opens_profile_and_close_returns_to_overview() {
         navigate(OverviewView.class);
 
