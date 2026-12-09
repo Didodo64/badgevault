@@ -40,6 +40,7 @@ public class OverviewView extends Div {
     static final int DETAIL_CLOSE_MS = 200;
 
     final List<Game> games;
+    private final GameLibrary library;
     final Div carousel = new Div();
     final NativeButton addButton = new NativeButton();
     private final VaultScreen screen;
@@ -53,7 +54,8 @@ public class OverviewView extends Div {
     @Nullable Div layer;
 
     public OverviewView(GameLibrary library) {
-        games = library.games;
+        this.library = library;
+        games = library.load();
         selected = games.size() / 2;
         addClassName("overview");
 
@@ -142,6 +144,7 @@ public class OverviewView extends Div {
     void openAddGame() {
         open(new AddGameWindow(game -> {
             games.add(game);
+            library.save(game);
             closeLayer();
             selected = games.size() - 1;
             renderCarousel();
@@ -167,6 +170,7 @@ public class OverviewView extends Div {
         var current = games.isEmpty() ? null : games.get(Math.min(selected, games.size() - 1));
         open(new AddToGameWindow(collections, games, current, this::closeLayer, game -> {
             collections.forEach(game::add);
+            library.save(game);
             closeLayer();
             selected = games.indexOf(game);
             renderCarousel();
@@ -243,7 +247,7 @@ public class OverviewView extends Div {
             } else {
                 if (offset == 0 && detailOpen) {
                     // the achievements drop down under the selected game
-                    detail = new GameDetail(games.get(index));
+                    detail = new GameDetail(games.get(index), library::save);
                     detail.header.onActivate(() -> select(index));
                     detail.header.getElement().setAttribute("aria-expanded", "true");
                     slot = detail;

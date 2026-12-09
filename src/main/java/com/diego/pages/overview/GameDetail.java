@@ -6,6 +6,8 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Span;
 
+import java.util.function.Consumer;
+
 /** The opened game: its row with the achievements dropping down below it (Figma "GameDisplayOpened"). */
 class GameDetail extends Div {
 
@@ -14,9 +16,12 @@ class GameDetail extends Div {
     final GameDisplay header;
     private final Div list = new Div();
     private final NativeButton more = new NativeButton();
+    private final Consumer<Game> onChange;
     private boolean expanded;
 
-    GameDetail(Game game) {
+    /** @param onChange stores the game after an achievement was ticked or unticked */
+    GameDetail(Game game, Consumer<Game> onChange) {
+        this.onChange = onChange;
         addClassName("game-detail");
 
         header = new GameDisplay(game);
@@ -72,6 +77,7 @@ class GameDetail extends Div {
         done.addValueChangeListener(e -> {
             achievement.unlocked = e.getValue();
             header.refresh();
+            onChange.accept(header.game);
         });
 
         var row = new Div(badge, text, done);

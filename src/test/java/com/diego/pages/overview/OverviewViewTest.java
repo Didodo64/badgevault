@@ -5,7 +5,9 @@ import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.router.RouterLink;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.nio.charset.StandardCharsets;
@@ -14,8 +16,52 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+// an in-memory database, so the tests never touch the stored games
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK,
+        properties = "spring.datasource.url=jdbc:h2:mem:badgevault-test")
 class OverviewViewTest extends SpringBrowserlessTest {
+
+    @Autowired
+    GameRepository repository;
+    @Autowired
+    GameLibrary library;
+
+    @BeforeEach
+    void startWithAnEmptyVault() {
+        repository.deleteAll();
+        // the test setup already opened the overview; leave it so navigate() builds a new one from the database
+        navigate(ProfileView.class);
+    }
+
+    @Test
+    void games_and_their_achievements_are_stored_and_loaded_again() {
+        var game = new Game("Hollow Knight", "data:image/png;base64,AQID");
+        game.add(new BadgeCollection("Bosses", List.of(
+                new BadgeCollection.Badge("Hornet", "Defeat Hornet", Tier.GOLD),
+                new BadgeCollection.Badge("Radiance", "", Tier.PLATINUM))));
+        library.save(game);
+        game.achievements().getFirst().unlocked = true;
+        library.save(game);
+
+        var loaded = library.load();
+
+        assertThat(loaded).singleElement().satisfies(g -> {
+            assertThat(g.title()).isEqualTo("Hollow Knight");
+            assertThat(g.art()).isEqualTo("data:image/png;base64,AQID");
+            assertThat(g.achievements()).extracting(a -> a.title).containsExactly("Hornet", "Radiance");
+            assertThat(g.achievements()).extracting(a -> a.unlocked).containsExactly(true, false);
+            assertThat(g.achievements().get(1).tier).isEqualTo(Tier.PLATINUM);
+        });
+    }
+
+    @Test
+    void the_overview_shows_the_stored_games() {
+        library.save(new Game("Celeste", null));
+
+        var view = navigate(OverviewView.class);
+
+        assertThat(view.games).extracting(Game::title).containsExactly("Celeste");
+    }
 
     @Test
     void the_vault_starts_empty_with_a_glowing_plus_button() {

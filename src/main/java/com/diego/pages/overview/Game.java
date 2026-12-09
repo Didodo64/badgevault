@@ -1,26 +1,90 @@
 package com.diego.pages.overview;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A game and its achievements. Progress and badge counts are derived from the achievements.
- *
- * @param art the game art as image URL (a data URL of the uploaded PNG), or {@code null} for the placeholder
+ * A game and its achievements, stored in the database. Progress and badge counts are derived from the achievements.
  */
-record Game(String title, @Nullable String art, List<Achievement> achievements) {
+@Entity
+class Game {
 
-    Game(String title, @Nullable String art) {
-        this(title, art, new ArrayList<>());
+    @Id
+    @GeneratedValue
+    @Nullable Long id;
+
+    private String title;
+
+    /** The game art as image URL (a data URL of the uploaded PNG), or {@code null} for the placeholder. */
+    @Lob
+    private @Nullable String art;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "game_id")
+    @OrderColumn(name = "position")
+    private List<Achievement> achievements = new ArrayList<>();
+
+    protected Game() {
+        // for JPA
+        title = "";
     }
 
-    static final class Achievement {
-        final String title;
-        final String description;
-        final Tier tier;
+    Game(String title, @Nullable String art) {
+        this.title = title;
+        this.art = art;
+    }
+
+    Game(String title, @Nullable String art, List<Achievement> achievements) {
+        this(title, art);
+        this.achievements.addAll(achievements);
+    }
+
+    String title() {
+        return title;
+    }
+
+    @Nullable String art() {
+        return art;
+    }
+
+    List<Achievement> achievements() {
+        return achievements;
+    }
+
+    @Entity
+    static class Achievement {
+
+        @Id
+        @GeneratedValue
+        @Nullable Long id;
+
+        String title;
+        @Column(length = 2000)
+        String description;
+        @Enumerated(EnumType.STRING)
+        Tier tier;
         boolean unlocked;
+
+        protected Achievement() {
+            // for JPA
+            title = "";
+            description = "";
+            tier = Tier.BRONZE;
+        }
 
         Achievement(String title, String description, Tier tier, boolean unlocked) {
             this.title = title;
