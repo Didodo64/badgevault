@@ -1,0 +1,18 @@
+{
+  "collections": [
+    {
+      "name": "Bosses",
+      "badges": [
+        { "name": "First Blood", "description": "Defeat the first boss", "rarity": "bronze" },
+        { "name": "No Hit", "description": "Defeat a boss without taking damage", "rarity": "gold" }
+      ]
+    },
+    {
+      "name": "Collectibles",
+      "badges": [
+        { "name": "Hoarder", "description": "Find 50 collectibles", "rarity": "silver" },
+        { "name": "Completionist", "description": "Find every collectible", "rarity": "platinum" }
+      ]
+    }
+  ]
+}

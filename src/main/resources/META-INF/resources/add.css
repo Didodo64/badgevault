@@ -1,0 +1,757 @@
+/* Add flow of the overview (Figma "Idee – CollectionPage entfällt", steps 1–7).
+   Positions are canvas coordinates of the vault screen (Figma frame x + 9, y − 15). */
+
+.overview {
+    --add-window: #363636;
+    --add-field: #1f1f1f;
+    --add-field-dark: #1e1e1e;
+    --add-primary: #7878f2;
+    --add-focus: #7aa6ff;
+    --add-muted: #b3b3b3;
+}
+
+/* ---------- Step 1: glowing «+» while the vault is still empty ---------- */
+
+.vault-add {
+    transition: scale 0.15s;
+}
+
+.vault-add.hint {
+    animation: add-hint 1.6s ease-in-out infinite;
+}
+
+@keyframes add-hint {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(120, 112, 245, 0.25); }
+    50% { box-shadow: 0 0 6px 3px rgba(150, 140, 255, 0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vault-add.hint {
+        animation: none;
+        box-shadow: 0 0 6px 3px rgba(150, 140, 255, 0.85);
+    }
+}
+
+.vault-add:hover {
+    scale: 1.08;
+}
+
+.vault-add[aria-expanded='true'] {
+    filter: brightness(1.4);
+}
+
+/* ---------- Layer: backdrop + menu or window ---------- */
+
+.vault-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    color: #fff;
+    font: 13px/normal var(--bv-font);
+}
+
+/* fixed, so the dim covers the whole browser window and not just the vault */
+.vault-dim,
+.vault-backdrop {
+    position: fixed;
+    inset: 0;
+}
+
+.vault-dim {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.vault-layer :is(button, input, textarea, vaadin-upload-button) {
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+    color: #fff;
+    font: inherit;
+}
+
+.vault-layer :is(button, vaadin-upload-button) {
+    cursor: pointer;
+}
+
+.vault-layer :is(button, input, textarea, vaadin-upload-button):focus-visible {
+    outline: 1px solid var(--add-focus);
+    outline-offset: 1px;
+}
+
+.vault-layer button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.vault-layer .vault-icon {
+    flex: none;
+    display: block;
+}
+
+.vault-layer input,
+.vault-layer textarea {
+    min-width: 0;
+    background: var(--add-field-dark);
+    text-align: center;
+}
+
+.vault-layer :is(input, textarea)::placeholder {
+    color: rgba(255, 255, 255, 0.75);
+    opacity: 1;
+}
+
+.vault-layer :is(input, textarea).invalid {
+    outline: 1px solid #ff6b6b;
+}
+
+.vault-layer :is(input, textarea).invalid::placeholder {
+    color: #ff9b9b;
+}
+
+.vault-pill-button {
+    display: flex;
+    align-items: center;
+}
+
+/* ---------- Step 2: add menu ---------- */
+
+.add-menu {
+    position: absolute;
+    left: 53px;
+    top: 97px;
+    width: 140px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid #4d4d4d;
+    border-radius: 6px;
+    background: var(--add-field);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.add-menu-item {
+    width: 100%;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 3px;
+    background: var(--add-window);
+    white-space: nowrap;
+}
+
+.add-menu-item:hover {
+    background: #474747;
+}
+
+/* ---------- Windows ---------- */
+
+.vault-window {
+    position: absolute;
+    box-sizing: border-box;
+    border-radius: 3px;
+    background: var(--add-window);
+}
+
+.vault-window .window-label {
+    position: absolute;
+    width: 91px;
+    text-align: center;
+}
+
+/* title pill: «+» icon at the left, text centred at the design position */
+.add-game-window .window-title,
+.add-collection-title,
+.add-game-art {
+    position: absolute;
+    height: 18px;
+    padding: 0;
+    border-radius: 3px;
+    background: var(--add-field-dark);
+}
+
+.add-game-window .window-title .vault-icon,
+.add-collection-title .vault-icon {
+    position: absolute;
+    left: 4px;
+    top: 1px;
+}
+
+.add-game-window .window-title span,
+.add-collection-title > span {
+    position: absolute;
+    top: 1px;
+    translate: -50% 0;
+    white-space: nowrap;
+}
+
+.window-title-action:hover,
+.add-game-art:hover,
+.add-collection-window .vault-pill-button:hover {
+    background: #2c2c2c;
+}
+
+/* Step 3: Add Collection */
+
+.add-collection-window {
+    left: 150px;
+    top: 183px;
+    width: 300px;
+    height: 128px;
+}
+
+.add-collection-title {
+    left: 95px;
+    top: 7px;
+    width: 120px;
+}
+
+.add-collection-title > span { left: 68.5px; }
+.add-collection-name-label { left: -13px; top: 43px; }
+
+.add-collection-name {
+    position: absolute;
+    left: 58px;
+    top: 41px;
+    width: 229px;
+    height: 18px;
+    border-radius: 3px;
+}
+
+.add-collection-badge,
+.add-collection-import {
+    position: absolute;
+    left: 97px;
+    width: 105px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--add-field);
+}
+
+.add-collection-badge {
+    top: 70px;
+    gap: 5px;
+    padding: 0 0 0 8px;
+}
+
+.add-collection-import {
+    top: 98px;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px 8px;
+}
+
+/* the upload icon is drawn 0.75 px beyond its 12 x 11 box */
+.add-collection-import .vault-icon,
+.import-window .window-title .vault-icon {
+    margin: -0.75px;
+}
+
+/* Step 4: Add Game */
+
+.add-game-window {
+    left: 150px;
+    top: 197px;
+    width: 300px;
+    height: 100px;
+}
+
+.add-game-window .window-title {
+    left: 95px;
+    top: 7px;
+    width: 110px;
+}
+
+.add-game-window .window-title span { left: 68.5px; }
+.add-game-name-label { left: -14px; top: 40px; }
+.add-game-art-label { left: -14px; top: 68px; }
+
+.add-game-name {
+    position: absolute;
+    left: 57px;
+    top: 38px;
+    width: 229px;
+    height: 18px;
+    border-radius: 3px;
+}
+
+vaadin-upload-button.add-game-art {
+    left: 117px;
+    top: 66px;
+    width: 110px;
+    min-width: 0;
+    gap: 0;
+    color: #fff;
+    font: 13px/normal var(--bv-font);
+}
+
+vaadin-upload-button.add-game-art::part(prefix) {
+    position: absolute;
+    left: 4px;
+    top: 1px;
+}
+
+vaadin-upload-button.add-game-art::part(label) {
+    position: absolute;
+    left: 64.5px;
+    top: 1px;
+    max-width: 84px;
+    overflow: hidden;
+    translate: -50% 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+vaadin-upload-button.add-game-art.invalid {
+    outline: 1px solid #ff6b6b;
+}
+
+/* ---------- Flex windows: BadgeEditor, Import, Add to Game ---------- */
+
+.badge-editor,
+.import-window,
+.add-to-game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.badge-editor .window-title,
+.import-window .window-title,
+.add-to-game .window-title {
+    display: flex;
+    align-items: center;
+    border-radius: inherit;
+    background: var(--add-field);
+    white-space: nowrap;
+}
+
+.window-field {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+.window-actions {
+    display: flex;
+    align-self: stretch;
+}
+
+.window-actions button {
+    flex: 1 0 0;
+    justify-content: center;
+    border-radius: inherit;
+}
+
+.window-secondary { background: var(--add-field); }
+.window-secondary:hover { background: #2c2c2c; }
+.window-primary { background: var(--add-primary); }
+.window-primary:not(:disabled):hover { background: #8f8ff6; }
+
+/* Step 5: BadgeEditor (drawn at 78 % in Figma) */
+
+.badge-editor {
+    left: 183px;
+    top: 78px;
+    width: 234px;
+    gap: 7.8px;
+    padding: 9.36px;
+    border-radius: 2.34px;
+    font-size: 10.14px;
+}
+
+.badge-editor .window-title {
+    padding: 2.34px 6.24px;
+}
+
+.window-close {
+    position: absolute;
+    left: 213.72px;
+    top: 10.92px;
+    width: 10.92px;
+    height: 10.92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 2px;
+    background: none;
+}
+
+.window-close:hover {
+    background: #4d4d4d;
+}
+
+.badge-preview {
+    position: relative;
+    align-self: stretch;
+    height: 85.8px;
+    overflow: hidden;
+    border-radius: 2.34px;
+    background: var(--add-field);
+}
+
+.badge-preview-glow {
+    position: absolute;
+    left: 49.14px;
+    top: -15.6px;
+}
+
+.badge-preview-image {
+    position: absolute;
+    left: 71.76px;
+    top: 7.02px;
+    width: 71.76px;
+    height: 71.76px;
+    object-fit: contain;
+    filter: drop-shadow(0 3.12px 3.12px rgba(0, 0, 0, 0.5));
+}
+
+.badge-editor .window-field {
+    gap: 3.12px;
+}
+
+.badge-editor-name {
+    padding: 3.12px 6.24px;
+    border-radius: 2.34px;
+    background: var(--add-field) !important;
+}
+
+.rarity-chips {
+    display: flex;
+    gap: 4.68px;
+}
+
+.rarity-chip {
+    width: 49.725px;
+    justify-content: center;
+    gap: 3.9px;
+    padding: 3.12px 4.68px;
+    border-radius: 2.34px;
+    background: var(--add-field);
+    font-size: 9.36px;
+}
+
+.rarity-chip:hover {
+    background: #2c2c2c;
+}
+
+.rarity-chip.selected {
+    width: 52.065px;
+    border: 1.17px solid var(--add-focus);
+    background: #4d4d4d;
+}
+
+.badge-editor-description {
+    height: 56.16px;
+    padding: 6.24px;
+    border-radius: 2.34px;
+    background: var(--add-field) !important;
+    text-align: left !important;
+    resize: none;
+}
+
+.badge-editor .window-actions {
+    gap: 6.24px;
+    border-radius: 2.34px;
+}
+
+.badge-editor .window-actions button {
+    padding: 2.34px 6.24px;
+}
+
+/* Step 6: Import Collection */
+
+.import-window {
+    left: 150px;
+    top: 117px;
+    width: 300px;
+    gap: 10px;
+    padding: 12px;
+}
+
+.import-window .window-title {
+    gap: 5px;
+    padding: 3px 8px;
+}
+
+vaadin-upload-drop-zone.drop-zone {
+    display: block;
+    align-self: stretch;
+    box-sizing: border-box;
+    height: 104px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.35);
+    border-radius: 3px;
+    background: var(--add-field);
+}
+
+vaadin-upload-drop-zone.drop-zone[dragover] {
+    border-color: var(--add-focus);
+    background: #26283a;
+}
+
+.drop-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* the large upload icon is drawn 1 px beyond its 18 px box */
+.drop-icon {
+    margin: -1px;
+}
+
+.drop-label {
+    font-size: 12px;
+}
+
+vaadin-upload-button.drop-browse {
+    height: auto;
+    min-width: 0;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: var(--add-window);
+    color: #fff;
+    font: 11px/normal var(--bv-font);
+}
+
+vaadin-upload-button.drop-browse:hover {
+    background: #474747;
+}
+
+.import-window .window-field {
+    gap: 4px;
+}
+
+.file-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 3px;
+    background: var(--add-field);
+}
+
+.file-badge {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    background: var(--add-primary);
+    font-size: 10px;
+    opacity: 0.4;
+}
+
+.file-chip.attached .file-badge { opacity: 1; }
+.file-chip.error .file-badge { background: #8c4a4a; }
+
+.file-text {
+    flex: 1 0 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.file-name {
+    overflow: hidden;
+    color: var(--add-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-chip.attached .file-name { color: #fff; }
+
+.file-info {
+    color: var(--add-muted);
+    font-size: 9px;
+    white-space: pre;
+}
+
+.file-chip.error .file-info { color: #ff9b9b; }
+
+.file-remove {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 2px;
+    background: none;
+}
+
+.file-remove:hover { background: #363636; }
+
+.import-window .window-actions {
+    gap: 8px;
+    border-radius: 3px;
+}
+
+.import-window .window-actions button {
+    padding: 3px 8px;
+}
+
+/* Step 7: Add to Game (drawn at 90 % in Figma) */
+
+.add-to-game {
+    left: 165px;
+    top: 74px;
+    width: 270px;
+    gap: 9px;
+    padding: 10.8px;
+    border-radius: 2.7px;
+    font-size: 11.7px;
+}
+
+.add-to-game .window-title {
+    padding: 2.7px 7.2px;
+}
+
+.collection-row {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    gap: 7.2px;
+}
+
+.collection-name {
+    flex: 1 0 0;
+    min-width: 0;
+    overflow: hidden;
+    padding: 2.7px 7.2px;
+    border-radius: 2.7px;
+    background: var(--add-field);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.add-to-game .window-field {
+    gap: 3.6px;
+}
+
+.game-dropdown,
+.game-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 7.2px;
+    padding: 3.6px 5.4px;
+    border-radius: 2.7px;
+    font-size: 10.8px !important;
+    text-align: left;
+}
+
+.game-dropdown {
+    border: 0.9px solid var(--add-focus) !important;
+    background: var(--add-field);
+}
+
+.game-option-art {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 2.7px;
+    background: #303030;
+    font-size: 6.3px;
+}
+
+.game-option-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.game-option-title {
+    flex: 1 0 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* the chevron points up while the list is open, like every other dropdown */
+.game-dropdown-chevron {
+    margin: -0.675px;
+    transition: rotate 0.15s;
+}
+
+.game-dropdown[aria-expanded='false'] .game-dropdown-chevron {
+    rotate: 180deg;
+}
+
+.game-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8px;
+    max-height: 142.2px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 3.6px;
+    border: 0.9px solid rgba(255, 255, 255, 0.15);
+    border-radius: 2.7px;
+    background: #292929;
+    box-shadow: 0 3.6px 7.2px rgba(0, 0, 0, 0.4);
+    scrollbar-width: thin;
+    scrollbar-color: #4d4d4d transparent;
+}
+
+.game-option {
+    flex: none;
+    min-height: 25.2px;
+    background: none;
+}
+
+.game-option:hover { background: #363636; }
+.game-option.selected { background: #4d4d4d; }
+
+.game-option-check {
+    margin: -0.9px;
+}
+
+.game-list-empty {
+    padding: 6px;
+    color: var(--add-muted);
+    font-size: 10px;
+    text-align: center;
+}
+
+.window-hint {
+    color: var(--add-muted);
+    font-size: 8.1px;
+}
+
+.add-to-game .window-actions {
+    gap: 7.2px;
+    border-radius: 2.7px;
+}
+
+.add-to-game .window-actions button {
+    padding: 2.7px 7.2px;
+}
+
+/* ---------- Game art from the uploaded PNG ---------- */
+
+.game-art.has-art {
+    padding: 0;
+    overflow: hidden;
+}
+
+.game-art.has-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

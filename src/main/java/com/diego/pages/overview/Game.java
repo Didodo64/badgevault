@@ -1,10 +1,20 @@
 package com.diego.pages.overview;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 
-/** A game and its achievements. Progress and badge counts are derived from the achievements. */
-record Game(String title, List<Achievement> achievements) {
+/**
+ * A game and its achievements. Progress and badge counts are derived from the achievements.
+ *
+ * @param art the game art as image URL (a data URL of the uploaded PNG), or {@code null} for the placeholder
+ */
+record Game(String title, @Nullable String art, List<Achievement> achievements) {
+
+    Game(String title, @Nullable String art) {
+        this(title, art, new ArrayList<>());
+    }
 
     static final class Achievement {
         final String title;
@@ -20,6 +30,13 @@ record Game(String title, List<Achievement> achievements) {
         }
     }
 
+    /** Adds every badge of the collection as a locked achievement. */
+    void add(BadgeCollection collection) {
+        for (var badge : collection.badges()) {
+            achievements.add(new Achievement(badge.name(), badge.description(), badge.tier(), false));
+        }
+    }
+
     int percent() {
         if (achievements.isEmpty()) {
             return 0;
@@ -30,36 +47,5 @@ record Game(String title, List<Achievement> achievements) {
 
     long unlocked(Tier tier) {
         return achievements.stream().filter(a -> a.unlocked && a.tier == tier).count();
-    }
-
-    // shortcut: hard-coded sample data until games come from a real backend
-    static List<Game> samples() {
-        return List.of(
-                sample("Starfall", 17, 6, 4, 18),
-                sample("Iron Harbor", 24, 12, 8, 8),
-                sample("Moss & Mire", 16, 10, 9, 0),
-                sample("Neon Drift", 13, 6, 2, 2),
-                sample("Quiet Peaks", 19, 6, 0, 35),
-                sample("Rune Keeper", 19, 12, 7, 43),
-                sample("Tidebound", 14, 14, 1, 33));
-    }
-
-    private static Game sample(String title, int bronze, int silver, int gold, int locked) {
-        var list = new ArrayList<Achievement>();
-        int n = 1;
-        for (var tier : Tier.values()) {
-            int count = switch (tier) {
-                case BRONZE -> bronze;
-                case SILVER -> silver;
-                case GOLD -> gold;
-            };
-            for (int i = 0; i < count; i++, n++) {
-                list.add(new Achievement("Achievement " + n, tier.label + " achievement", tier, true));
-            }
-        }
-        for (int i = 0; i < locked; i++, n++) {
-            list.add(new Achievement("Achievement " + n, "Not unlocked yet", Tier.GOLD, false));
-        }
-        return new Game(title, list);
     }
 }

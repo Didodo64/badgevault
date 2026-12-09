@@ -1,13 +1,16 @@
 package com.diego.pages.overview;
 
+import com.diego.pages.profile.ProfileView;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.Shortcuts;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
-import com.diego.pages.profile.ProfileView;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
@@ -16,34 +19,49 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * Overview page (Figma "OverviewPage"): the vault with a carousel of games. Clicking a game moves it
+ * Overview page (Figma "OverviewPage – überarbeitet"): the vault with a carousel of games. Clicking a game moves it
  * to the centre; clicking the centred game opens its achievements next to the vault.
+ * <p>
+ * «+» opens the add menu; its windows open as overlays over the dimmed overview
+ * (Figma "Idee – CollectionPage entfällt", steps 1–7).
  */
 @Route("")
 @PageTitle("Overview")
 @StyleSheet("overview.css")
+@StyleSheet("add.css")
 public class OverviewView extends Div {
 
     /** Rows shown above and below the centred game. */
     static final int VISIBLE_ROWS_PER_SIDE = 3;
 
-    final List<Game> games = Game.samples();
+    final List<Game> games;
     final Div carousel = new Div();
+    final NativeButton addButton = new NativeButton();
+    private final VaultScreen screen;
     @Nullable GameDetail detail;
-    int selected = games.size() / 2;
+    int selected;
+    /** The open add menu or overlay window, with its backdrop. */
+    @Nullable Div layer;
 
-    public OverviewView() {
+    public OverviewView(GameLibrary library) {
+        games = library.games;
+        selected = games.size() / 2;
         addClassName("overview");
 
         carousel.addClassName("vault-carousel");
         carousel.getElement().setAttribute("role", "list");
         carousel.getElement().setAttribute("aria-label", "Games");
 
+        addButton.add(new Image("images/vault/plus-square.svg", ""));
+        addButton.addClassName("vault-add");
+        addButton.setAriaLabel("Add a Collection or a Game");
+        Tooltip.forComponent(addButton).setText("Add a Collection or a Game");
+        addButton.addClickListener(e -> toggleMenu());
+
         setSizeFull();
-        add(new VaultScreen(
-                comingSoon(iconButton("vault-add", "images/vault/plus-square.svg", "Add game"), "Adding games"),
-                profile(),
-                carousel));
+        screen = new VaultScreen(addButton, profile(), carousel);
+        add(screen);
+        Shortcuts.addShortcutListener(this, this::closeLayer, Key.ESCAPE);
         renderCarousel();
     }
 
@@ -58,6 +76,86 @@ public class OverviewView extends Div {
             showDetail();
         }
     }
+
+    // ---------- Add flow (steps 1–7) ----------
+
+    /** Steps 1–2: «+» opens the small menu; a click elsewhere closes it. */
+    void toggleMenu() {
+        if (layer != null && layer.getChildren().anyMatch(AddMenu.class::isInstance)) {
+            closeLayer();
+            return;
+        }
+        open(new AddMenu(this::openAddCollection, this::openAddGame), false);
+    }
+
+    /** Step 3. */
+    void openAddCollection() {
+        openAddCollection("");
+    }
+
+    private void openAddCollection(String name) {
+        open(new AddCollectionWindow(name, this::openBadgeEditor, this::openImport), true);
+    }
+
+    /** Step 4. */
+    void openAddGame() {
+        open(new AddGameWindow(game -> {
+            games.add(game);
+            closeLayer();
+            selected = games.size() - 1;
+            renderCarousel();
+        }), true);
+    }
+
+    /** Step 5: X and «Cancel» return to step 3 with the name kept. */
+    private void openBadgeEditor(String collectionName) {
+        open(new BadgeEditorWindow(collectionName, () -> openAddCollection(collectionName),
+                collection -> openAddToGame(List.of(collection))), true);
+    }
+
+    /** Step 6: «Cancel» returns to step 3. */
+    private void openImport() {
+        open(new ImportWindow(this::openAddCollection, this::openAddToGame), true);
+    }
+
+    /** Step 7: the collections become locked achievements of the chosen game. */
+    private void openAddToGame(List<BadgeCollection> collections) {
+        var current = games.isEmpty() ? null : games.get(Math.min(selected, games.size() - 1));
+        open(new AddToGameWindow(collections, games, current, this::closeLayer, game -> {
+            collections.forEach(game::add);
+            closeLayer();
+            selected = games.indexOf(game);
+            renderCarousel();
+            if (detail != null) {
+                showDetail();
+            }
+            Notification.show(collections.size() == 1
+                    ? "«" + collections.getFirst().name() + "» added to " + game.title()
+                    : collections.size() + " collections added to " + game.title());
+        }), true);
+    }
+
+    /** Shows the menu or a window on the vault; windows get the dimmed backdrop, the menu an invisible one. */
+    private void open(Component content, boolean dimmed) {
+        closeLayer();
+        var backdrop = new Div();
+        backdrop.addClassName(dimmed ? "vault-dim" : "vault-backdrop");
+        backdrop.addClickListener(e -> closeLayer());
+        layer = new Div(backdrop, content);
+        layer.addClassName("vault-layer");
+        screen.canvas.add(layer);
+        addButton.getElement().setAttribute("aria-expanded", String.valueOf(content instanceof AddMenu));
+    }
+
+    void closeLayer() {
+        if (layer != null) {
+            layer.removeFromParent();
+            layer = null;
+            addButton.getElement().setAttribute("aria-expanded", "false");
+        }
+    }
+
+    // ---------- Carousel and opened game ----------
 
     private void toggleDetail() {
         if (detail != null) {
@@ -77,8 +175,13 @@ public class OverviewView extends Div {
         add(detail);
     }
 
-    private void renderCarousel() {
+    void renderCarousel() {
         carousel.removeAll();
+        // the glowing «+» shows where to start while the vault is empty
+        addButton.setClassName("hint", games.isEmpty());
+        if (games.isEmpty()) {
+            return;
+        }
         for (int offset = -VISIBLE_ROWS_PER_SIDE; offset <= VISIBLE_ROWS_PER_SIDE; offset++) {
             int index = selected + offset;
             Component slot;
@@ -119,14 +222,6 @@ public class OverviewView extends Div {
         var button = new NativeButton();
         button.add(icon, new Span(text));
         button.addClassName("vault-button");
-        return button;
-    }
-
-    private static NativeButton iconButton(String className, String src, String label) {
-        var button = new NativeButton();
-        button.add(new Image(src, ""));
-        button.addClassName(className);
-        button.getElement().setAttribute("aria-label", label);
         return button;
     }
 

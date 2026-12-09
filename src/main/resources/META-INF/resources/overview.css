@@ -31,6 +31,8 @@
     flex: 1 1 0;
     align-self: stretch;
     min-width: 0;
+    /* fills what the scaled screen leaves free with the wall, so there is no dark border */
+    background: linear-gradient(#757a87, #4d525c, #6b707d);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,8 +74,8 @@
     top: 67px;
     width: 600px;
     height: 345px;
-    border: 4px solid #1f2126;
-    background: linear-gradient(#757a87, #4d525c, #6b707d);
+    border: 4px solid transparent; /* keeps the inner layout; the wall runs to the window edge */
+    background: linear-gradient(#757a87, #4d525c, #6b707d) border-box;
 }
 
 .vault-wall-design {

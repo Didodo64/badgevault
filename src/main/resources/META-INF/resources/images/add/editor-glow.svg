@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="117" height="117" viewBox="0 0 117 117" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle id="RarityGlow" cx="58.5" cy="58.5" r="58.5" fill="url(#paint0_radial_0_28)"/>
+<defs>
+<radialGradient id="paint0_radial_0_28" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(58.5 58.5) scale(58.5)">
+<stop stop-color="#FACC33" stop-opacity="0.4"/>
+<stop offset="1" stop-color="#FACC33" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

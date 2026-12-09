@@ -18,7 +18,7 @@ class GameDisplay extends Div {
         this.game = game;
         addClassName("game-display");
 
-        var art = new Div("Game Art");
+        var art = art(game, "Game Art");
         art.addClassName("game-art");
 
         var title = new Span(game.title());
@@ -26,7 +26,7 @@ class GameDisplay extends Div {
 
         var header = new Div(title);
         header.addClassName("game-header");
-        for (var tier : Tier.values()) {
+        for (var tier : Tier.COUNTED) {
             var count = new Span();
             count.addClassName("game-count");
             counts[tier.ordinal()] = count;
@@ -46,6 +46,17 @@ class GameDisplay extends Div {
         refresh();
     }
 
+    /** The game art, or the placeholder text while the game has none. */
+    static Div art(Game game, String placeholder) {
+        var src = game.art();
+        if (src == null) {
+            return new Div(placeholder);
+        }
+        var art = new Div(new Image(src, ""));
+        art.addClassName("has-art");
+        return art;
+    }
+
     /** Makes the row focusable and activatable by click, Enter or Space. */
     GameDisplay onActivate(Runnable action) {
         getElement().setAttribute("tabindex", "0");
@@ -60,7 +71,7 @@ class GameDisplay extends Div {
         int p = game.percent();
         percent.setText(p + "%");
         fill.setWidth(p + "%");
-        for (var tier : Tier.values()) {
+        for (var tier : Tier.COUNTED) {
             counts[tier.ordinal()].setText(String.format("%02d", game.unlocked(tier)));
         }
         getElement().setAttribute("aria-label", game.title() + ", " + p + "% complete");

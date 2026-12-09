@@ -2,19 +2,141 @@ package com.diego.pages.overview;
 
 import com.diego.pages.profile.ProfileView;
 import com.vaadin.browserless.SpringBrowserlessTest;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.router.RouterLink;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 class OverviewViewTest extends SpringBrowserlessTest {
 
     @Test
+    void the_vault_starts_empty_with_a_glowing_plus_button() {
+        var view = navigate(OverviewView.class);
+
+        assertThat(view.games).isEmpty();
+        assertThat(view.carousel.getChildren()).isEmpty();
+        assertThat(view.addButton.hasClassName("hint")).isTrue();
+    }
+
+    @Test
+    void add_game_needs_a_name_and_puts_the_new_game_in_the_centre() {
+        var view = navigate(OverviewView.class);
+
+        click(view.addButton);
+        click(layer(view, AddMenu.class).addGame);
+        var window = layer(view, AddGameWindow.class);
+
+        click(window.submit);
+        assertThat(view.games).isEmpty();
+        assertThat(window.name.hasClassName("invalid")).isTrue();
+
+        window.showArt("art.png", new byte[] {1, 2, 3});
+        window.name.setValue("Hollow Knight");
+        click(window.submit);
+
+        assertThat(view.layer).isNull();
+        assertThat(view.games).singleElement().satisfies(game -> {
+            assertThat(game.title()).isEqualTo("Hollow Knight");
+            assertThat(game.art()).isEqualTo("data:image/png;base64,AQID");
+        });
+        assertThat(view.addButton.hasClassName("hint")).isFalse();
+        var centre = view.carousel.getChildren().toList().get(OverviewView.VISIBLE_ROWS_PER_SIDE);
+        assertThat(((GameDisplay) centre).game).isSameAs(view.games.getFirst());
+    }
+
+    @Test
+    void a_badge_from_the_editor_is_added_to_the_chosen_game() {
+        var view = navigate(OverviewView.class);
+        addGames(view, "First", "Second");
+
+        click(view.addButton);
+        click(layer(view, AddMenu.class).addCollection);
+        var collection = layer(view, AddCollectionWindow.class);
+        collection.name.setValue("Bosses");
+        click(collection.addBadge);
+
+        var editor = layer(view, BadgeEditorWindow.class);
+        editor.name.setValue("Hornet");
+        editor.description.setValue("Defeat Hornet");
+        editor.select(Tier.PLATINUM);
+        click(editor.save);
+
+        var addToGame = layer(view, AddToGameWindow.class);
+        addToGame.select(view.games.getFirst());
+        click(addToGame.add);
+
+        assertThat(view.layer).isNull();
+        assertThat(view.selected).isZero();
+        var achievement = view.games.getFirst().achievements().getFirst();
+        assertThat(achievement.title).isEqualTo("Hornet");
+        assertThat(achievement.description).isEqualTo("Defeat Hornet");
+        assertThat(achievement.tier).isEqualTo(Tier.PLATINUM);
+        assertThat(achievement.unlocked).isFalse();
+        assertThat(view.games.get(1).achievements()).isEmpty();
+    }
+
+    @Test
+    void cancelling_the_badge_editor_returns_to_add_collection_with_the_name_kept() {
+        var view = navigate(OverviewView.class);
+
+        click(view.addButton);
+        click(layer(view, AddMenu.class).addCollection);
+        layer(view, AddCollectionWindow.class).name.setValue("Bosses");
+        click(layer(view, AddCollectionWindow.class).addBadge);
+        click(layer(view, BadgeEditorWindow.class).cancel);
+
+        assertThat(layer(view, AddCollectionWindow.class).name.getValue()).isEqualTo("Bosses");
+    }
+
+    @Test
+    void imported_collections_are_added_to_the_chosen_game() {
+        var view = navigate(OverviewView.class);
+        addGames(view, "Celeste");
+
+        click(view.addButton);
+        click(layer(view, AddMenu.class).addCollection);
+        click(layer(view, AddCollectionWindow.class).importButton);
+        var importWindow = layer(view, ImportWindow.class);
+        assertThat(importWindow.importButton.isEnabled()).isFalse();
+
+        importWindow.attach("broken.json", bytes("{ nope"));
+        assertThat(importWindow.importButton.isEnabled()).isFalse();
+
+        importWindow.attach("celeste.json", bytes("""
+                {"collections": [
+                  {"name": "Chapters", "badges": [{"name": "Summit", "rarity": "gold"}]},
+                  {"name": "Secrets", "badges": [{"name": "Moon Berry", "description": "Find it", "rarity": "Platinum"}]}
+                ]}"""));
+        click(importWindow.importButton);
+        click(layer(view, AddToGameWindow.class).add);
+
+        assertThat(view.games.getFirst().achievements()).extracting(a -> a.title).containsExactly("Summit", "Moon Berry");
+    }
+
+    @Test
+    void escape_closes_the_open_window() {
+        var view = navigate(OverviewView.class);
+        click(view.addButton);
+        click(layer(view, AddMenu.class).addGame);
+
+        view.closeLayer();
+
+        assertThat(view.layer).isNull();
+    }
+
+    @Test
     void selecting_a_side_row_centres_it_and_selecting_the_centre_opens_its_achievements() {
         var view = navigate(OverviewView.class);
-        int other = view.selected + 1;
+        addGames(view, "A", "B", "C");
+        int other = 1;
 
         view.select(other);
         assertThat(view.selected).isEqualTo(other);
@@ -31,6 +153,7 @@ class OverviewViewTest extends SpringBrowserlessTest {
     @Test
     void carousel_always_has_seven_slots_with_the_selected_game_in_the_middle() {
         var view = navigate(OverviewView.class);
+        addGames(view, "A", "B");
 
         view.select(0);
 
@@ -52,12 +175,49 @@ class OverviewViewTest extends SpringBrowserlessTest {
 
     @Test
     void progress_is_derived_from_unlocked_achievements() {
-        var game = new Game("Test", java.util.List.of(
+        var game = new Game("Test", null, List.of(
                 new Game.Achievement("A", "", Tier.BRONZE, true),
                 new Game.Achievement("B", "", Tier.GOLD, false)));
 
         assertThat(game.percent()).isEqualTo(50);
         assertThat(game.unlocked(Tier.BRONZE)).isEqualTo(1);
         assertThat(game.unlocked(Tier.GOLD)).isZero();
+    }
+
+    @Test
+    void import_accepts_a_single_collection_and_rejects_bad_files() {
+        var single = CollectionImport.parse(bytes("""
+                {"name": "Bosses", "badges": [{"name": "Hornet"}]}"""));
+        assertThat(single).singleElement().satisfies(c -> {
+            assertThat(c.name()).isEqualTo("Bosses");
+            assertThat(c.badges().getFirst().tier()).isEqualTo(Tier.BRONZE);
+        });
+
+        assertThatThrownBy(() -> CollectionImport.parse(bytes("[]"))).hasMessage("No collections found");
+        assertThatThrownBy(() -> CollectionImport.parse(bytes("""
+                {"name": "Bosses", "badges": [{"name": "Hornet", "rarity": "diamond"}]}""")))
+                .hasMessageContaining("diamond");
+        assertThatThrownBy(() -> CollectionImport.parse(bytes("""
+                {"name": "Bosses", "badges": []}"""))).hasMessageContaining("no badges");
+    }
+
+    private static void addGames(OverviewView view, String... titles) {
+        for (var title : titles) {
+            view.games.add(new Game(title, null));
+        }
+        view.renderCarousel();
+    }
+
+    private <T extends Component> T layer(OverviewView view, Class<T> type) {
+        assertThat(view.layer).isNotNull();
+        return view.layer.getChildren().filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
+    }
+
+    private void click(NativeButton button) {
+        test(button).click();
+    }
+
+    private static byte[] bytes(String text) {
+        return text.getBytes(StandardCharsets.UTF_8);
     }
 }

@@ -12,11 +12,16 @@ public class VaultScreen extends Div {
 
     static final int SCREEN_WIDTH = 600;
     static final int SCREEN_HEIGHT = 345;
+    /** Part of the screen that is always visible: the plus button, the profile and the carousel. */
+    static final int SAFE_WIDTH = 576;
+    static final int SAFE_HEIGHT = 315;
+
+    /** Holds everything drawn on the design canvas; overlays are added here later on. */
+    final Div canvas = new Div(new VaultBackground());
 
     public VaultScreen(Component... children) {
         addClassName("vault-screen");
 
-        var canvas = new Div(new VaultBackground());
         canvas.addClassName("vault-canvas");
         canvas.add(children);
 
@@ -24,11 +29,15 @@ public class VaultScreen extends Div {
         stage.addClassName("vault-stage");
         add(stage);
 
+        // fills the window (cover); only the screen edges may be cut, never the buttons in the safe area.
         // CSS can't divide lengths, so the fit factor comes from the client
         getElement().executeJs("""
                 const el = this;
-                const fit = () => el.style.setProperty('--fit', Math.min(el.clientWidth / $0, el.clientHeight / $1));
+                const fit = () => {
+                    const w = el.clientWidth, h = el.clientHeight;
+                    el.style.setProperty('--fit', Math.min(Math.max(w / $0, h / $1), w / $2, h / $3));
+                };
                 new ResizeObserver(fit).observe(el);
-                fit();""", SCREEN_WIDTH, SCREEN_HEIGHT);
+                fit();""", SCREEN_WIDTH, SCREEN_HEIGHT, SAFE_WIDTH, SAFE_HEIGHT);
     }
 }
