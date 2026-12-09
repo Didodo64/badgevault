@@ -13,7 +13,7 @@ public class VaultScreen extends Div {
     static final int SCREEN_WIDTH = 600;
     static final int SCREEN_HEIGHT = 345;
     /** Part of the screen that is always visible: the plus button, the profile and the carousel. */
-    static final int SAFE_WIDTH = 576;
+    static final int SAFE_WIDTH = 584; // the profile buttons reach x = 590
     static final int SAFE_HEIGHT = 315;
 
     /** Holds everything drawn on the design canvas; overlays are added here later on. */

@@ -31,12 +31,20 @@
     flex: 1 1 0;
     align-self: stretch;
     min-width: 0;
-    /* fills what the scaled screen leaves free with the wall, so there is no dark border */
-    background: linear-gradient(#757a87, #4d525c, #6b707d);
+    /* fills what the scaled screen leaves free with the wall, so there is no dark border:
+       above and below with the colour of the plate edge it touches */
+    background: linear-gradient(#757a87 50%, #6b707d 50%);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+}
+
+/* very wide windows leave bars left and right instead; they continue the plate gradient */
+@media (min-aspect-ratio: 19/10) {
+    .vault-screen {
+        background: linear-gradient(#757a87, #4d525c, #6b707d);
+    }
 }
 
 .vault-stage {

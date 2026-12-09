@@ -36,7 +36,7 @@ class AddGameWindow extends Div {
         manager.setMaxFileSize(MAX_ART_SIZE);
         manager.setAcceptedMimeTypes("image/png");
         manager.setAcceptedFileExtensions(".png");
-        artButton = VaultUi.uploadButton("Add PNG", VaultUi.PLUS, manager, "add-game-art");
+        artButton = VaultUi.uploadButton("Add PNG", "", manager, "add-game-art");
         manager.addFileRejectedListener(e -> {
             artButton.setText("PNG up to 2 MB");
             artButton.addClassName("invalid");
@@ -47,7 +47,8 @@ class AddGameWindow extends Div {
 
         add(submit,
                 VaultUi.text("Name:", "window-label add-game-name-label"), name,
-                VaultUi.text("Art:", "window-label add-game-art-label"), artButton);
+                VaultUi.text("Art:", "window-label add-game-art-label"), artButton,
+                VaultUi.withClass(VaultUi.icon(VaultUi.PLUS), "add-game-art-icon"));
     }
 
     void showArt(String fileName, byte[] png) {
