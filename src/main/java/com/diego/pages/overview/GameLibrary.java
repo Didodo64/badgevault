@@ -22,6 +22,13 @@ public class GameLibrary {
         return new ArrayList<>(repository.findAll(Sort.by("id")));
     }
 
+    /** Deletes the game together with all its achievements (badges). */
+    void delete(Game game) {
+        if (game.id != null) {
+            repository.deleteById(game.id);
+        }
+    }
+
     /** Stores the game with its achievements; call after every change. */
     void save(Game game) {
         var saved = repository.save(game);

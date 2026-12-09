@@ -110,6 +110,24 @@ public class OverviewView extends Div {
         }
     }
 
+    /** Removes the game and its badges for good; the neighbour moves into the middle. */
+    void delete(Game game) {
+        int index = games.indexOf(game);
+        if (index < 0) {
+            return;
+        }
+        if (index == selected) {
+            detailOpen = false; // the opened game is gone
+        }
+        games.remove(index);
+        library.delete(game);
+        if (index < selected || selected >= games.size()) {
+            selected = Math.max(0, selected - 1);
+        }
+        renderCarousel();
+        Notification.show("«" + game.title() + "» deleted");
+    }
+
     /** Wheel down shows the next game, wheel up the previous one. */
     void scroll(double deltaY) {
         int next = selected + (int) Math.signum(deltaY);
@@ -248,11 +266,12 @@ public class OverviewView extends Div {
                 if (offset == 0 && detailOpen) {
                     // the achievements drop down under the selected game
                     detail = new GameDetail(games.get(index), library::save);
-                    detail.header.onActivate(() -> select(index));
+                    detail.header.onActivate(() -> select(index)).onDelete(() -> delete(games.get(index)));
                     detail.header.getElement().setAttribute("aria-expanded", "true");
                     slot = detail;
                 } else {
-                    var row = new GameDisplay(games.get(index)).onActivate(() -> select(index));
+                    var game = games.get(index);
+                    var row = new GameDisplay(game).onActivate(() -> select(index)).onDelete(() -> delete(game));
                     if (offset == 0) {
                         row.getElement().setAttribute("aria-expanded", "false");
                     }

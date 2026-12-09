@@ -317,6 +317,26 @@ class OverviewViewTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void deleting_a_game_removes_it_with_its_badges_and_keeps_a_neighbour_in_the_middle() {
+        var keep = new Game("Keep", null);
+        var gone = new Game("Gone", null);
+        gone.add(new BadgeCollection("Bosses", List.of(new BadgeCollection.Badge("Hornet", "", Tier.GOLD))));
+        library.save(keep);
+        library.save(gone);
+        var view = navigate(OverviewView.class);
+        view.select(1);
+        view.select(1); // opens «Gone»
+
+        view.delete(view.games.get(1));
+
+        assertThat(view.games).extracting(Game::title).containsExactly("Keep");
+        assertThat(view.selected).isZero();
+        assertThat(view.detailOpen).isFalse();
+        assertThat(library.load()).extracting(Game::title).containsExactly("Keep");
+        assertThat(repository.count()).isEqualTo(1);
+    }
+
+    @Test
     void profile_picture_opens_profile_and_close_returns_to_overview() {
         navigate(OverviewView.class);
 

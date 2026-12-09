@@ -616,3 +616,49 @@
     object-fit: contain;
     filter: drop-shadow(0 0 2px rgba(179, 173, 250, 0.8));
 }
+
+/* delete a game: hovering its art darkens it with a red tint and fades in a white trash can */
+.game-art.deletable {
+    position: relative;
+}
+
+.game-delete {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: rgba(90, 8, 12, 0.6);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.game-art:hover .game-delete,
+.game-delete:focus-visible {
+    opacity: 1;
+}
+
+.game-delete:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+}
+
+.game-delete img {
+    display: block;
+    transition: scale 0.15s ease;
+}
+
+.game-delete:hover img {
+    scale: 1.12;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game-delete,
+    .game-delete img {
+        transition: none;
+    }
+}

@@ -4,6 +4,7 @@ import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.Shortcuts;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Span;
 
 /** One game row: art, title, bronze/silver/gold counts, progress bar and percentage (Figma "GameDisplay"). */
@@ -15,12 +16,13 @@ class GameDisplay extends Div {
     private final Span[] counts = new Span[Tier.values().length];
     /** Small platinum badge next to the title once the game is completed (its platinum badge unlocked). */
     private final Image completed = new Image(Tier.PLATINUM.image(), "100 % completed");
+    private final Div art;
 
     GameDisplay(Game game) {
         this.game = game;
         addClassName("game-display");
 
-        var art = art(game, "Game Art");
+        art = art(game, "Game Art");
         art.addClassName("game-art");
 
         completed.addClassName("game-completed");
@@ -59,6 +61,22 @@ class GameDisplay extends Div {
         var art = new Div(new Image(src, ""));
         art.addClassName("has-art");
         return art;
+    }
+
+    /** Puts a trash button over the game art; it fades in on hover and deletes the game on click. */
+    GameDisplay onDelete(Runnable action) {
+        var trash = new NativeButton();
+        trash.add(new Image("images/vault/trash.svg", ""));
+        trash.addClassName("game-delete");
+        trash.setAriaLabel("Delete " + game.title());
+        trash.getElement().setAttribute("title", "Delete game");
+        // the click and Enter/Space belong to the trash, not to the row (which would open or select the game)
+        trash.getElement().addEventListener("click", e -> action.run()).stopPropagation();
+        trash.getElement().addEventListener("keydown", e -> {
+        }).setFilter("event.key === 'Enter' || event.key === ' '").stopPropagation();
+        art.add(trash);
+        art.addClassName("deletable");
+        return this;
     }
 
     /** Makes the row focusable and activatable by click, Enter or Space. */
