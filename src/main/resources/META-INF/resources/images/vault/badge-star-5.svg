@@ -1,0 +1,26 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="104.671" height="100.92" viewBox="0 0 104.671 100.92" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Badge Star (placeholder)" filter="url(#filter0_d_0_7)">
+<use xlink:href="#stroke0_0_7" fill="url(#paint0_linear_0_7)"/>
+<mask id="stroke1_0_7" fill="white">
+<use xlink:href="#stroke0_0_7"/>
+</mask>
+<path d="M33.5883 29.4833L13.3009 31.8888C8.21649 32.4916 6.17459 38.7759 9.93359 42.2521L24.9327 56.1228C26.4647 57.5396 27.1506 59.6506 26.7439 61.6972L22.7624 81.7351C21.7646 86.7569 27.1103 90.6408 31.578 88.14L49.4048 78.1614C51.2256 77.1421 53.4452 77.1421 55.2661 78.1614L73.0929 88.14C77.5605 90.6408 82.9063 86.7569 81.9085 81.7351L77.927 61.6973C77.5203 59.6506 78.2062 57.5396 79.7382 56.1228L94.7373 42.2521C98.4963 38.7759 96.4544 32.4916 91.37 31.8888L71.0825 29.4833C69.0104 29.2377 67.2146 27.933 66.3406 26.0382L57.7838 7.48692C55.6393 2.83769 49.0316 2.83769 46.8871 7.48692L38.3302 26.0382C37.4562 27.933 35.6605 29.2377 33.5883 29.4833Z" stroke-width="4" stroke="#8C8CE0" mask="url(#stroke1_0_7)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_7" x="0" y="0" width="104.671" height="100.92" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="4"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_7"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_7" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_7" x1="13.3171" y1="11.2823" x2="91.3538" y2="89.3189" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F5F7FF"/>
+<stop offset="0.6" stop-color="#C7CCFA"/>
+<stop offset="1" stop-color="#9E94EB"/>
+</linearGradient>
+<path id="stroke0_0_7" d="M46.8871 7.48692C49.0316 2.83769 55.6393 2.83769 57.7838 7.48692L66.3406 26.0382C67.2146 27.933 69.0104 29.2377 71.0825 29.4833L91.37 31.8888C96.4544 32.4916 98.4963 38.7759 94.7373 42.2521L79.7382 56.1228C78.2062 57.5396 77.5203 59.6506 77.927 61.6973L81.9085 81.7351C82.9063 86.7569 77.5605 90.6408 73.0929 88.14L55.2661 78.1613C53.4452 77.1421 51.2256 77.1421 49.4048 78.1614L31.578 88.14C27.1103 90.6408 21.7646 86.7569 22.7624 81.7351L26.7439 61.6973C27.1506 59.6506 26.4647 57.5396 24.9327 56.1228L9.93359 42.2521C6.17459 38.7759 8.21649 32.4916 13.3009 31.8888L33.5883 29.4833C35.6605 29.2377 37.4562 27.933 38.3302 26.0382L46.8871 7.48692Z"/>
+</defs>
+</svg>

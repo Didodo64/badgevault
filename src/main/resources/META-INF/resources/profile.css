@@ -1,0 +1,174 @@
+/* Values come from the Figma "ProfilePage – überarbeitet" design (BadgeVault).
+   Positions are canvas coordinates of the vault screen (see .vault-canvas in overview.css). */
+
+.profile-room-dim {
+    position: absolute;
+    left: 69px;
+    top: 16px;
+}
+
+/* X: link back to the overview */
+.vault-close {
+    display: block;
+    box-sizing: border-box;
+    transition: scale 0.15s, background-color 0.15s;
+    position: absolute;
+    left: 554px;
+    top: 96px;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: var(--bv-control);
+    cursor: pointer;
+}
+
+/* X: two 15 x 2.5 bars crossed at ±45° */
+.vault-close::before,
+.vault-close::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 11.25px;
+    width: 15px;
+    height: 2.5px;
+    border-radius: 1px;
+    background: #fff;
+    rotate: 45deg;
+}
+
+.vault-close::after {
+    rotate: -45deg;
+}
+
+.vault-close:hover {
+    scale: 1.08;
+    background: var(--bv-button);
+    box-shadow: inset 0 0 0 1px var(--bv-button-border);
+}
+
+.vault-close:focus-visible {
+    outline: 1.5px solid var(--bv-progress);
+    outline-offset: 1px;
+}
+
+.vault-pill:hover {
+    filter: brightness(1.4);
+}
+
+/* ---------- Profile card ---------- */
+
+.profile-card {
+    position: absolute;
+    left: 150px;
+    top: 76px;
+    width: 300px;
+    height: 328px;
+    box-sizing: border-box;
+    padding: 6px 0 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    line-height: normal;
+    white-space: pre;
+}
+
+.profile-card-avatar {
+    position: relative;
+    flex: none;
+    width: 68px;
+    height: 68px;
+}
+
+/* the image includes the ring and shadow around the 68 px avatar */
+.profile-card-avatar img {
+    position: absolute;
+    left: -14px;
+    top: -10px;
+    width: 96px;
+    height: 96px;
+}
+
+.vault-pill {
+    flex: none;
+    box-sizing: border-box;
+    height: 22px;
+    padding: 2px 7px 0;
+    border: 1px solid var(--bv-button-border);
+    border-radius: 3px;
+    background: var(--bv-button);
+    color: var(--bv-text);
+    font: 13px/normal var(--bv-font);
+    white-space: pre;
+    cursor: pointer;
+}
+
+.profile-card-edit {
+    margin-top: 9px;
+}
+
+.profile-card-name {
+    padding: 3px 14px;
+    font: 800 18px/normal var(--bv-font-numbers);
+}
+
+.profile-card-label {
+    color: #b3b3b3;
+    font-size: 10px;
+}
+
+.favorite-badge {
+    position: relative;
+    flex: none;
+    width: 150px;
+    height: 74px;
+}
+
+.favorite-glow {
+    position: absolute;
+    left: 20px;
+    top: -18px;
+}
+
+.favorite-image {
+    position: absolute;
+    left: 40px;
+    top: 2px;
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.55));
+}
+
+.profile-card-title {
+    font-size: 12px;
+}
+
+.profile-card-earned {
+    color: #b3b3b3;
+    font-size: 9px;
+}
+
+.profile-card-counts {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 4px 14px;
+    border-radius: 3px;
+    background: var(--bv-control);
+}
+
+.profile-card-count {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font: 12px/normal var(--bv-font-numbers);
+}
+
+.profile-card-count img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}

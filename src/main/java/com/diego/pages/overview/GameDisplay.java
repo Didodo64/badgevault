@@ -1,0 +1,68 @@
+package com.diego.pages.overview;
+
+import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.Shortcuts;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Span;
+
+/** One game row: art, title, bronze/silver/gold counts, progress bar and percentage (Figma "GameDisplay"). */
+class GameDisplay extends Div {
+
+    final Game game;
+    private final Span percent = new Span();
+    private final Div fill = new Div();
+    private final Span[] counts = new Span[Tier.values().length];
+
+    GameDisplay(Game game) {
+        this.game = game;
+        addClassName("game-display");
+
+        var art = new Div("Game Art");
+        art.addClassName("game-art");
+
+        var title = new Span(game.title());
+        title.addClassName("game-title");
+
+        var header = new Div(title);
+        header.addClassName("game-header");
+        for (var tier : Tier.values()) {
+            var count = new Span();
+            count.addClassName("game-count");
+            counts[tier.ordinal()] = count;
+            header.add(new Image(tier.image(), tier.label + " badges"), count);
+        }
+
+        fill.addClassName("game-progress-fill");
+        var bar = new Div(fill);
+        bar.addClassName("game-progress");
+
+        var middle = new Div(header, bar);
+        middle.addClassName("game-main");
+
+        percent.addClassName("game-percent");
+
+        add(art, middle, percent);
+        refresh();
+    }
+
+    /** Makes the row focusable and activatable by click, Enter or Space. */
+    GameDisplay onActivate(Runnable action) {
+        getElement().setAttribute("tabindex", "0");
+        getElement().setAttribute("role", "button");
+        addClickListener(e -> action.run());
+        Shortcuts.addShortcutListener(this, action::run, Key.ENTER).listenOn(this);
+        Shortcuts.addShortcutListener(this, action::run, Key.SPACE).listenOn(this);
+        return this;
+    }
+
+    void refresh() {
+        int p = game.percent();
+        percent.setText(p + "%");
+        fill.setWidth(p + "%");
+        for (var tier : Tier.values()) {
+            counts[tier.ordinal()].setText(String.format("%02d", game.unlocked(tier)));
+        }
+        getElement().setAttribute("aria-label", game.title() + ", " + p + "% complete");
+    }
+}

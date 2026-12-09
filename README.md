@@ -1,4 +1,4 @@
-# My Application
+# BadgeVault
 
 A Spring Boot + Vaadin project. Build your UI in pure Java — no HTML, no JavaScript.
 
@@ -16,7 +16,7 @@ From the project folder:
 
 No system Maven required — the wrapper is included. Then open **http://localhost:8080**.
 
-The first start takes ~30 seconds while Maven downloads dependencies. You'll get a runnable **Task List** app: a data grid (Description / Due Date / Creation Date), a Create button, and an empty-state message. When you see that, you're running.
+The first start takes ~30 seconds while Maven downloads dependencies. You'll see the **Home** page: an input field and a button. Type something, press the button (or Enter), and the **Result** page shows the value again.
 
 > **Port 8080 already in use?** Stop the other process, or set `server.port=8081` in `src/main/resources/application.properties` and open that port instead.
 >
@@ -36,28 +36,11 @@ This is what makes the edit-and-see-it loop feel instant — and it's required f
 
 ---
 
-## Day 2: make your task list interactive (~10 min)
+## Project structure
 
-Your app lists tasks. Let's make a row do something when you click it.
-
-**1. Add a click listener (by hand).** In `src/main/java/com/diego/examplefeature/ui/TaskListView.java`, add this after the `taskGrid.addColumn(...)` block:
-
-```java
-taskGrid.addItemClickListener(event ->
-    Notification.show("Due: " + Optional.ofNullable(event.getItem().getDueDate())
-        .map(LocalDate::toString)
-        .orElse("no due date")));
-```
-
-Add the import: `import java.time.LocalDate;`
-
-Save, restart the app unless you started it with Hotswap Agent or the Dev Loop, and click a task — a notification shows its due date. That's a server-side event handler, in pure Java.
-
-**2. Let Copilot finish it.** Open Copilot (bottom-right toolbar → **Edit mode**), click the AI assistant, and try:
-
-> When a task row is clicked, open a dialog showing its description, due date, and creation date, with a Close button.
-
-Copilot writes the dialog into `TaskListView.java` for you. Open the file — your new code is right there.
+- `com.diego.pages.MainView` — route `/`, input field + button (official Vaadin `TextField`, `Button`, `VaadinIcon`)
+- `com.diego.pages.ResultView` — route `/result`, shows the value from the main page (passed as `?text=...`)
+- `com.diego.base.ui.MainLayout` — app layout with drawer and side navigation
 
 ---
 

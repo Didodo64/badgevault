@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "badgevault",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set JAVA_HOME=%USERPROFILE%\\.jdks\\openjdk-25.0.2&& .\\mvnw.cmd spring-boot:run -Dspring-boot.run.arguments=--vaadin.launch-browser=false"],
+      "port": 8080
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="462" height="462" viewBox="0 0 462 462" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle id="RoomVignette" cx="231" cy="231" r="231" fill="url(#paint0_radial_0_11)"/>
+<defs>
+<radialGradient id="paint0_radial_0_11" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(231 231) scale(231)">
+<stop stop-opacity="0"/>
+<stop offset="0.42" stop-opacity="0"/>
+<stop offset="0.72" stop-opacity="0.5"/>
+<stop offset="1" stop-opacity="0.92"/>
+</radialGradient>
+</defs>
+</svg>
