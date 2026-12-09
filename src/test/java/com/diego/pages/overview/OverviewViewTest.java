@@ -182,6 +182,23 @@ class OverviewViewTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void the_mouse_wheel_pages_through_the_games_but_not_past_the_ends_or_behind_a_window() {
+        var view = navigate(OverviewView.class);
+        addGames(view, "A", "B");
+
+        view.scroll(120);
+        assertThat(view.selected).isEqualTo(1);
+        view.scroll(120);
+        assertThat(view.selected).isEqualTo(1);
+        view.scroll(-40);
+        assertThat(view.selected).isZero();
+
+        click(view.addButton);
+        view.scroll(120);
+        assertThat(view.selected).isZero();
+    }
+
+    @Test
     void profile_picture_opens_profile_and_close_returns_to_overview() {
         navigate(OverviewView.class);
 

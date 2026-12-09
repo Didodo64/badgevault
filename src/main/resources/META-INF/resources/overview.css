@@ -554,3 +554,41 @@
 .achievement-more[aria-expanded='true'] img {
     rotate: 180deg;
 }
+
+/* ---------- Animations ---------- */
+
+/* after paging (wheel or click) the new rows slide in from where the old ones were */
+.vault-carousel[data-slide] > * {
+    animation: rows-slide 0.28s ease-out;
+}
+
+@keyframes rows-slide {
+    from { translate: 0 var(--slide); }
+}
+
+/* the achievements unfold below the game and fold back up when it closes */
+.game-detail-body {
+    animation: detail-drop 0.25s ease-out;
+}
+
+.game-detail.closing .game-detail-body {
+    animation: detail-fold 0.2s ease-in forwards; /* 0.2 s = OverviewView.DETAIL_CLOSE_MS */
+}
+
+@keyframes detail-drop {
+    from { clip-path: inset(0 0 100% 0 round 10px); opacity: 0.4; }
+    to { clip-path: inset(0 0 0 0 round 10px); opacity: 1; }
+}
+
+@keyframes detail-fold {
+    from { clip-path: inset(0 0 0 0 round 10px); opacity: 1; }
+    to { clip-path: inset(0 0 100% 0 round 10px); opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vault-carousel[data-slide] > *,
+    .game-detail-body,
+    .game-detail.closing .game-detail-body {
+        animation: none;
+    }
+}

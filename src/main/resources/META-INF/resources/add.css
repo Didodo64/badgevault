@@ -119,12 +119,12 @@
     position: absolute;
     left: 53px;
     top: 97px;
-    width: 140px;
+    width: 112px; /* about 80 % of the Figma menu (140 px) */
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 6px;
+    gap: 3px;
+    padding: 4px;
     border: 1px solid #4d4d4d;
     border-radius: 6px;
     background: var(--add-field);
@@ -133,8 +133,9 @@
 
 .add-menu-item {
     width: 100%;
-    gap: 6px;
-    padding: 5px 8px;
+    gap: 5px;
+    padding: 4px 6px;
+    font-size: 11px;
     border-radius: 3px;
     background: var(--add-window);
     white-space: nowrap;
@@ -142,6 +143,11 @@
 
 .add-menu-item:hover {
     background: #474747;
+}
+
+.add-menu-item .vault-icon {
+    width: 12px;
+    height: 12px;
 }
 
 /* ---------- Windows ---------- */
@@ -836,4 +842,40 @@ vaadin-upload-drop-zone.drop-zone[dragover] {
     height: 22px;
     margin-top: 4px;
     border-radius: 3px;
+}
+
+/* ---------- Opening animations ---------- */
+
+.add-menu {
+    transform-origin: top left;
+    animation: menu-open 0.16s ease-out;
+}
+
+/* scale and opacity only: the windows use translate for their position */
+.vault-window {
+    animation: window-open 0.2s ease-out;
+}
+
+.vault-dim {
+    animation: dim-in 0.2s ease-out;
+}
+
+@keyframes menu-open {
+    from { opacity: 0; scale: 0.9; }
+}
+
+@keyframes window-open {
+    from { opacity: 0; scale: 0.95; }
+}
+
+@keyframes dim-in {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .add-menu,
+    .vault-window,
+    .vault-dim {
+        animation: none;
+    }
 }

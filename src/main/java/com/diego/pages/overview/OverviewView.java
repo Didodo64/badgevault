@@ -34,6 +34,10 @@ public class OverviewView extends Div {
 
     /** Rows shown above and below the centred game. */
     static final int VISIBLE_ROWS_PER_SIDE = 3;
+    /** Distance between two rows (row height + gap), used for the slide animation. */
+    static final int ROW_STEP = 58;
+    /** Matches the closing animation of the achievements in overview.css. */
+    static final int DETAIL_CLOSE_MS = 200;
 
     final List<Game> games;
     final Div carousel = new Div();
@@ -43,6 +47,8 @@ public class OverviewView extends Div {
     @Nullable GameDetail detail;
     boolean detailOpen;
     int selected;
+    /** Rows the carousel moved since the last render; the new rows slide in from there. */
+    private int slide;
     /** The open add menu or overlay window, with its backdrop. */
     @Nullable Div layer;
 
@@ -65,6 +71,11 @@ public class OverviewView extends Div {
         screen = new VaultScreen(addButton, profile(), carousel);
         add(screen);
         Shortcuts.addShortcutListener(this, this::closeLayer, Key.ESCAPE);
+        // the mouse wheel pages through the games; the opened achievements scroll on their own
+        screen.getElement().addEventListener("wheel", e -> scroll(e.getEventData().get("event.deltaY").asDouble()))
+                .addEventData("event.deltaY")
+                .setFilter("!event.target.closest('.game-detail-body, .vault-layer')")
+                .throttle(250);
         renderCarousel();
     }
 
@@ -73,8 +84,17 @@ public class OverviewView extends Div {
             toggleDetail();
             return;
         }
+        slide = index - selected;
         selected = index;
         renderCarousel();
+    }
+
+    /** Wheel down shows the next game, wheel up the previous one. */
+    void scroll(double deltaY) {
+        int next = selected + (int) Math.signum(deltaY);
+        if (layer == null && deltaY != 0 && next >= 0 && next < games.size()) {
+            select(next);
+        }
     }
 
     // ---------- Add flow (steps 1–7) ----------
@@ -138,6 +158,12 @@ public class OverviewView extends Div {
 
     /** Shows the menu or a window on the vault; windows get the dimmed backdrop, the menu an invisible one. */
     private void open(Component content, boolean dimmed) {
+        if (dimmed && layer != null && layer.getChildren().anyMatch(c -> c.hasClassName("vault-dim"))) {
+            // next step of the same flow: keep the dim (so it doesn't fade in again), swap only the window
+            layer.getChildren().filter(c -> !c.hasClassName("vault-dim")).toList().forEach(layer::remove);
+            layer.add(content);
+            return;
+        }
         closeLayer();
         var backdrop = new Div();
         backdrop.addClassName(dimmed ? "vault-dim" : "vault-backdrop");
@@ -160,7 +186,21 @@ public class OverviewView extends Div {
 
     private void toggleDetail() {
         detailOpen = !detailOpen;
-        renderCarousel();
+        if (detailOpen || detail == null) {
+            renderCarousel();
+            return;
+        }
+        // let the achievements fold up before the row replaces them
+        var closing = detail;
+        detail = null;
+        closing.addClassName("closing");
+        carousel.removeClassName("detail-open");
+        closing.getElement().executeJs("return new Promise(done => setTimeout(done, $0))", DETAIL_CLOSE_MS)
+                .then(ignored -> {
+                    if (!detailOpen) {
+                        renderCarousel();
+                    }
+                });
     }
 
     void renderCarousel() {
@@ -172,6 +212,9 @@ public class OverviewView extends Div {
             return;
         }
         carousel.setClassName("detail-open", detailOpen);
+        carousel.getStyle().set("--slide", slide * ROW_STEP + "px");
+        carousel.getElement().setAttribute("data-slide", slide != 0);
+        slide = 0;
         for (int offset = -VISIBLE_ROWS_PER_SIDE; offset <= VISIBLE_ROWS_PER_SIDE; offset++) {
             int index = selected + offset;
             Component slot;
